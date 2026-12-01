@@ -65,6 +65,8 @@ services:
       POA_DOMAIN: ${POA_DOMAIN:?}
       ACME_EMAIL: ${ACME_EMAIL:?}
       RPC_ALLOWED_IPS: ${RPC_ALLOWED_IPS:?}
+      # token per i client RPC senza IP fisso (BlockCert su Cloudflare): obbligatorio, mai vuoto
+      RPC_AUTH_TOKEN: ${RPC_AUTH_TOKEN:?}
       # vuoto = nessun explorer pubblico: nome locale con certificato interno, nessuna richiesta a Let's Encrypt
       EXPLORER_DOMAIN: ${EXPLORER_DOMAIN:-explorer.localhost}
     volumes:
