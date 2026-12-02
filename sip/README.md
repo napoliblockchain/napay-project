@@ -168,3 +168,9 @@ di porting. Lo stato OPEN non autorizza da solo l'implementazione.
 - [SIP-042 - Quote coerenti e merchant developer PF](SIP-042-quote-soci-merchant-developer-pf.md):
   OPEN; fonte unica delle tariffe e developer PF abilitato a merchant anche in
   produzione con pagamenti reali, senza cambio PF/PG o tariffa PG implicita.
+
+## Piano operativo aggiornato (2026-11-26)
+
+Vedi [residui e ordine di completamento](PIANO-COMPLETAMENTO-2026-11-26.md).
+Primo lavoro SIP-038; SIP-040 Napay assegnato in parallelo tramite
+[PROMPT-CLA.md](SIP-040/PROMPT-CLA.md). Non sostituisce i gate di accettazione.
