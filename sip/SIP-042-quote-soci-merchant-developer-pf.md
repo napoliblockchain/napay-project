@@ -1,6 +1,6 @@
 # SIP-042 - Quote coerenti e merchant developer persona fisica
 
-- Stato: OPEN; perimetro funzionale confermato il 2026-11-26, disegno tecnico
+- Stato: OPEN
   proposto da finalizzare prima del codice.
 - Area: Associazione / Quote / Identita / Merchant / POS.
 - Repo: napay; orchestratore per documentazione; POS solo se il contratto cambia.
@@ -147,3 +147,12 @@ Analisi statica 2026-11-26: MembershipFee.php, MembershipFees.php,
 AssociationController::actionTables/ensureWritable, LegacyImporter,
 AccountEligibility, MerchantActivation e regole Merchants. Nessuna lettura del
 DB personale, nessun test funzionale, invio o pagamento reale eseguito.
+
+## Riconciliazione con develop - 2026-11-26
+
+Tariffe PF/PG e developer PF merchant prod documentati in branch dedicato, codice non implementato. Nessuna identita, P.IVA o quota modificata da questo audit.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

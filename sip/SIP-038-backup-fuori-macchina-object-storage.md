@@ -1,6 +1,6 @@
 # SIP-038 - Backup fuori macchina su Object Storage Contabo
 
-- Stato: OPEN
+- Stato: IN_PROGRESS
 - Area: Rilascio / DevOps / Backup
 - Repo: orchestratore, `napay`
 - Branch target: `feature/v2-*`
@@ -59,3 +59,12 @@ Passi A/B sviluppati e collaudati: cifratura, contenitore versionato, uploader
 HTTPS e prova completa file su S3 TLS locale (19+20+10 controlli). Dettagli e
 limiti nell'allegato. SIP globale non chiuso: nessun bucket reale configurato,
 nessun timer collegato, ripristino database/chain e policy ancora da completare.
+
+## Riconciliazione con develop - 2026-11-26
+
+Cifratura, upload TLS e set/manifest locale sviluppati e testati nel branch feature/backup-offsite, NON in develop. Restano set-upload/manifest remoto, timer, bucket vero e restore MySQL/Besu.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

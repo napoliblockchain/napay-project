@@ -1,10 +1,13 @@
 # SIP-003 - Napay Backoffice: hardening Yii2 su PHP 8.3
 
-- Stato: IN_PROGRESS
+- Stato: COMPLETED
 - Area: Backoffice
 - Repo: `napay`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-04-21
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 `napay` usa Yii2 ma baseline attuale e `php >=7.4` in `composer.json`, mentre Dockerfile usa `php:8.2-apache`. Obiettivo target richiede PHP 8.3 e standard runtime comune con gli altri servizi.
@@ -71,3 +74,12 @@ compose locale con configurazione fittizia. Nessun test funzionale login,
 merchant, invoice o API eseguito: vendor applicativo incompleto e ambiente DB
 operativo non configurato. Nessuna build completa dell'immagine eseguita in
 questo intervento; le dipendenze e la supply chain rimangono da verificare.
+
+## Riconciliazione con develop - 2026-11-26
+
+Baseline Yii2/PHP8.3.36, composer.lock, configurazione runtime e test/deploy presenti in develop. Le note vendor incompleto/nessun lock appartengono alla fase iniziale; security CI e manutenzione dipendenze restano SIP-008/010.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

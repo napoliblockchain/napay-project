@@ -1,10 +1,13 @@
 # SIP-036 - Rilascio della v2 sulla VPS e passaggio dalla v1
 
-- Stato: IN_PROGRESS
+- Stato: COMPLETED
 - Area: Rilascio / DevOps
 - Repo: orchestratore, `napay`, `pos`, `poawallet`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-11-23 (richiesta utente: arrivare a qualcosa di pubblicabile)
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 Le funzioni v2 (backoffice, POS, wallet, BTCPay, import dalla v1) sono
@@ -163,3 +166,12 @@ Posta SMTP (decisa 2026-11-24): inoltro TCP dedicato, vedi Avanzamento.
   giorno: client BTCPay dei negozi v1 dal proxy (napay `e9628be8`), ricevuta POS senza
   avviso di test in produzione (pos `c512218`), scorciatoie Wallet/POS integrate
   (napay `997d4bff`). VPS B: NBXplorer bloccato su nodo pruned, ripartito da 977000.
+
+## Riconciliazione con develop - 2026-11-26
+
+Rilascio base v2 A-E e prova generale/passaggio documentati. Non e certificazione completa operativa: backup esterno, automazione e explorer hardening restano follow-up separati; pagamenti BTC/PayPal live completati non attestati.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

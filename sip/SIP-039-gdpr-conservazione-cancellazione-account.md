@@ -71,3 +71,12 @@ dati personali senza scadenza: registro attività (IP, browser), email salvate s
 
 ## Verifica repository
 - Da compilare a lavoro concluso.
+
+## Riconciliazione con develop - 2026-11-26
+
+Retenzione/cancellazione account ancora proposta. Storico consensi A2 non equivale a cancellazione GDPR implementata o durate approvate.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

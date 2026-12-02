@@ -1,10 +1,13 @@
 # SIP-016 - Piano porte container e repo orchestratore unico
 
-- Stato: IN_PROGRESS
+- Stato: COMPLETED
 - Area: Platform Governance / DevOps
 - Repo: `napay-project`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-04-21
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 Stack attuale usa porte standard o sovrapposte (80, 443, 3306, 9001, 8180, 8181). Rischio alto conflitti tra ambienti locali e servizi multipli wallet/backoffice.
@@ -116,3 +119,12 @@ Questa e la destinazione proposta, non una modifica gia applicata al compose.
 - `/var/www/napay-project/docker/gateway/Caddyfile`
 - `/var/www/napay-project/.env.example`
 - `/var/www/napay-project/sip/README.md`
+
+## Riconciliazione con develop - 2026-11-26
+
+Compose include per area, porte parametrizzate, Caddy auto-TLS locale/prod e governance orchestratore presenti. Un unico repository non significa fondere automaticamente i repository applicativi.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

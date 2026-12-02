@@ -66,3 +66,12 @@ GitHub non deve ottenere una shell sulla VPS.
 
 ## Verifica repository
 - Da compilare a lavoro concluso.
+
+## Riconciliazione con develop - 2026-11-26
+
+Automazione VPS al merge solo proposta: nessun workflow di rilascio attestato in develop. Documentazione stessa ancora fuori dal develop orchestratore alla data di audit.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

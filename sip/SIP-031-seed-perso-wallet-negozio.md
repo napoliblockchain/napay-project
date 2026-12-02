@@ -1,10 +1,13 @@
 # SIP-031 - Seed perso del wallet di un negozio (TTS e BTC)
 
-- Stato: IN SVILUPPO (TTS fatto 2026-11-16; BTC in attesa degli incassi BTC dei negozi)
+- Stato: IN_PROGRESS
 - Area: Merchant / Negozi / POS / Incassi
 - Repo: `napay`, `pos`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-11-16
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -64,3 +67,12 @@ sono più recuperabili e ogni nuovo pagamento verso quell'indirizzo andrebbe per
 - BTC: nella v2 i negozi non incassano ancora in BTC (BTCPay serve solo le
   quote associative). Il blocco BTC si aggancia quando arrivano gli incassi
   BTC dei negozi (SIP-022): stesso flusso sul wallet BTCPay del negozio.
+
+## Riconciliazione con develop - 2026-11-26
+
+Seed perso TTS implementato; equivalente BTC non attestato. La motivazione BTC non ancora esistente e superata da SIP-033: definire parte BTC, non aspettare un modulo gia sviluppato.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

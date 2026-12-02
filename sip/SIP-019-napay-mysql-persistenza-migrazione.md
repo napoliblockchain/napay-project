@@ -1,10 +1,13 @@
 # SIP-019 - Napay: MySQL dedicato, persistenza e ripristino dati v2
 
-- Stato: IN_PROGRESS
+- Stato: COMPLETED
 - Area: Backoffice / Database / Docker
 - Repo: `napay`, `napay-project` (documentazione)
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-10-23
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -180,3 +183,12 @@ Yii isolato e writer CLI fittizio, NON sito HTTP completo. Chiavi fittizie nei
 test: decifratura/sessioni originali non provate. Da completare: vendor Napay,
 chiavi originali, smoke HTTP/login, backup/retention e integrazione gateway
 centrale/cutover approvato. Stato SIP resta IN_PROGRESS.
+
+## Riconciliazione con develop - 2026-11-26
+
+MySQL dedicato, volumi, bootstrap/restore controllato, ruoli e prova generale presenti. Prima installazione da schema base e import v1 aggiunti in SIP-020/036; non e fallback implicito del restore v2.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

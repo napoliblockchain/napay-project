@@ -1,6 +1,6 @@
 # SIP-041 - Comunicazioni ai soci e newsletter
 
-- Stato: OPEN (perimetro newsletter confermato dall'utente il 2026-11-26;
+- Stato: OPEN
   contratto tecnico proposto, nessun invio o codice implementato).
 - Area: Associazione / Email / Preferenze.
 - Repo: napay; orchestratore per documentazione.
@@ -117,3 +117,12 @@ sola approvazione del perimetro newsletter.
 
 Analisi statica svolta su legacy napay-1 e v2 napay, 2026-11-26. Nessun codice
 applicativo modificato, nessun test funzionale eseguito o messaggio inviato.
+
+## Riconciliazione con develop - 2026-11-26
+
+Perimetro comunicazioni/newsletter documentato in branch dedicato, nessuna campagna/coda implementata. Consenso marketing non prova esistenza della newsletter.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

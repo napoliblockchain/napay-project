@@ -1,10 +1,13 @@
 # SIP-002 - Piattaforma Docker unificata
 
-- Stato: OPEN
+- Stato: COMPLETED
 - Area: DevOps / Runtime
 - Repo: `napay, pos, store-wallet, bolt`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-04-21
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 Al momento solo `napay` ha una base Docker (`docker-compose.yml`, Dockerfile con `php:8.2-apache`). Gli altri repo principali non hanno stack container standardizzato.
@@ -32,3 +35,12 @@ Creare piattaforma Docker comune con:
 
 ## Verifica repository
 - Da completare durante implementazione.
+
+## Riconciliazione con develop - 2026-11-26
+
+Runtime core Napay/POS v2/wallet dockerizzato; compose per area, healthcheck e launcher presenti in develop. I repository archiviati non sono nuovi porting da eseguire.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

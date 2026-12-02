@@ -1,6 +1,6 @@
 # SIP-023 - Separazione soci PF/PG, gestori merchant e operatori POS
 
-- Stato: OPEN - requisiti confermati, schema e adeguamenti applicativi da progettare.
+- Stato: COMPLETED
 - Decisioni funzionali: CONFERMATE dall'utente il 2026-11-12.
 - Area: Identita / Associazione / Merchant / Autorizzazioni.
 - Repo: `napay`, `pos`; orchestratore per contratti e coordinamento.
@@ -8,6 +8,9 @@
 - Dipendenze: SIP-020 (associazione), SIP-021 (operatori/POS), SIP-022 (BTCPay).
 - Gate: questo documento registra le decisioni utente; non autorizza migration,
   conversioni dei dati, assegnazioni di privilegi o modifiche del codice esistente.
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -169,3 +172,12 @@ vecchi allegati. Le decisioni gia confermate di SIP-021 restano valide, con
 questa precisazione dei profili. Master mantiene SIP-020/021/022/023 e registro;
 altro agente aggiorna C4-BACKOFFICE/C4-HANDOFF. Nessun nuovo accesso ai file
 condivisi o applicazione migration autorizzato dal solo aggiornamento documentale.
+
+## Riconciliazione con develop - 2026-11-26
+
+Separazione soci PF/PG, gestore unico e operatori con account/email distinti applicata. Eccezione developer PF proposta in SIP-042 NON ancora implementata in develop.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

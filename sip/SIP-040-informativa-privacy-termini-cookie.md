@@ -1,6 +1,6 @@
 # SIP-040 - Informativa privacy, condizioni di utilizzo e cookie
 
-- Stato: IN_PROGRESS (fase A Napay pronta per review: napay f61d7cda, branch feature/v2-privacy-documents; fase A2 da fare)
+- Stato: IN_PROGRESS
 - Area: Privacy / GDPR / Legale
 - Repo: `napay`, `poawallet`, `pos`
 - Branch target: `feature/v2-*`
@@ -82,3 +82,12 @@ trasmettono l'IP del visitatore a quei servizi.
 
 ## Verifica repository
 - Da compilare a lavoro concluso.
+
+## Riconciliazione con develop - 2026-11-26
+
+A e fix RV1-RV3 verificati, A2 commit821d0878 presente nel branch privacy locale: non antenati di develop. Restano review A2, wallet/POS, testi approvati e integrazione; CLA ora sospeso.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

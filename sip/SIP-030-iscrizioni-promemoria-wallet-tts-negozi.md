@@ -1,10 +1,13 @@
 # SIP-030 - Approvazione iscrizioni, promemoria quote, wallet TTS per negozio
 
-- Stato: APPROVATO (decisioni utente 2026-11-16), in sviluppo per punti
+- Stato: COMPLETED
 - Area: Associazione / Merchant / POS TTS
 - Repo: `napay` (backoffice), `napay-project` (orchestratore, worker)
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-11-16
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -333,3 +336,12 @@ Regole:
 - `napay`: registrazione, amministrazione soci, comando worker, negozi,
   `TtsPayments`, dashboard, migration nuove.
 - `napay-project`: servizio worker per i comandi periodici.
+
+## Riconciliazione con develop - 2026-11-26
+
+Wallet negozio, richieste approvazione/rifiuto, cron promemoria/purge e import merchant/store/casse presenti. Hotfix rifiuto dfa02eb4 e antenato di develop; nuove comunicazioni massive restano SIP-041.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

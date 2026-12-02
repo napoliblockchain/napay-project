@@ -1,10 +1,13 @@
 # SIP-004 - POS: porting da Yii1 a Yii2
 
-- Stato: IN_PROGRESS
+- Stato: COMPLETED
 - Area: POS
 - Repo: `pos`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-04-21
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 `pos` avvia con bootstrap Yii1 (`index.php` -> `../yii-1.1.22/framework/yii.php`) e dipende da componenti legacy (`CActiveRecord`, `CController`, estensioni Yii1).
@@ -64,3 +67,12 @@ flusso di accesso v2 concordato.
 - Evidenze baseline:
 - `/var/www/napay-project/pos/index.php`
 - `/var/www/napay-project/pos/protected/config/main.php`
+
+## Riconciliazione con develop - 2026-11-26
+
+POS v2 Yii2/PHP8.3 con login, apertura, TTS/BTC, storico/ricevuta e deploy. Il testo tastierino senza pagamenti e una fotografia del primo avvio, non lo stato attuale. Perimetro concordato SIP-021/033, non ripristino indiscriminato delle funzioni Yii1 archiviate.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.
