@@ -60,6 +60,8 @@ Piano condiviso Napay/POS, ownership file e obiettivo 23/11/2026:
 | [SIP-038](SIP-038-backup-fuori-macchina-object-storage.md) | Backup fuori macchina su Object Storage Contabo | Rilascio / DevOps / Backup | OPEN |
 | [SIP-039](SIP-039-gdpr-conservazione-cancellazione-account.md) | GDPR: conservazione massima dei dati e cancellazione dell'account | Privacy / GDPR / Account | OPEN |
 | [SIP-040](SIP-040-informativa-privacy-termini-cookie.md) | Informativa privacy, condizioni di utilizzo e cookie | Privacy / GDPR / Legale | IN_PROGRESS |
+| [SIP-041](SIP-041-comunicazioni-soci-newsletter.md) | Comunicazioni ai soci e newsletter | Associazione / Comunicazioni | OPEN |
+| [SIP-042](SIP-042-quote-soci-merchant-developer-pf.md) | Quote coerenti e merchant developer PF | Associazione / Merchant | OPEN |
 
 Legenda stati: OPEN | VERIFY | IN_PROGRESS | COMPLETED | REJECTED
 
@@ -160,3 +162,9 @@ di porting. Lo stato OPEN non autorizza da solo l'implementazione.
 - [SIP-041 - Comunicazioni ai soci e newsletter](SIP-041-comunicazioni-soci-newsletter.md):
   OPEN; perimetro newsletter approvato, proposta tecnica da finalizzare prima
   del codice. Consenso marketing distinto da comunicazioni associative e quote.
+
+## Quote e developer PF (2026-11-26)
+
+- [SIP-042 - Quote coerenti e merchant developer PF](SIP-042-quote-soci-merchant-developer-pf.md):
+  OPEN; fonte unica delle tariffe e developer PF abilitato a merchant anche in
+  produzione con pagamenti reali, senza cambio PF/PG o tariffa PG implicita.
