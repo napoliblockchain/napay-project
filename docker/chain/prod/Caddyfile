@@ -2,20 +2,34 @@
 	email {$ACME_EMAIL}
 }
 
+(besu_rpc) {
+	request_body {
+		max_size 1MB
+	}
+	# Host fisso: Besu accetta solo "besu" (--host-allowlist), qualunque sia il nome pubblico
+	reverse_proxy besu:8545 {
+		header_up Host besu
+		# il token non arriva a Besu
+		header_up -Authorization
+	}
+}
+
 {$POA_DOMAIN} {
-	# JSON-RPC solo dagli IP ammessi (VPS app napay, server Fidelity); gli altri: connessione chiusa
+	# JSON-RPC solo dagli IP ammessi (VPS app napay, server Fidelity)...
 	@rpc {
 		remote_ip {$RPC_ALLOWED_IPS}
 		method POST
 	}
 	handle @rpc {
-		request_body {
-			max_size 1MB
-		}
-		# Host fisso: Besu accetta solo "besu" (--host-allowlist), qualunque sia il nome pubblico
-		reverse_proxy besu:8545 {
-			header_up Host besu
-		}
+		import besu_rpc
+	}
+	# ...o con il token dei client senza IP fisso (Worker Cloudflare di BlockCert); gli altri: connessione chiusa
+	@rpc_token {
+		header Authorization "Bearer {$RPC_AUTH_TOKEN}"
+		method POST
+	}
+	handle @rpc_token {
+		import besu_rpc
 	}
 	handle {
 		abort
