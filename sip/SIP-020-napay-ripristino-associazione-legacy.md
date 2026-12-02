@@ -1,10 +1,13 @@
 # SIP-020 - Napay: ripristino gestione associazione e migrazione dati legacy
 
-- Stato: IN_PROGRESS
+- Stato: COMPLETED
 - Area: Backoffice / Associazione / Database
 - Repo: `napay`, `napay-project` (documentazione, avvio locale)
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-11-11
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -348,3 +351,12 @@ In totale lo schema legacy ha 52 tabelle e 13.839 righe (SIP-019, backup del 202
   - Push e aggiornamento invariati; clic sulla notifica solo verso napay.
 - Commit napay `b7cd58df`. Test `service-worker.php`: 37 controlli, tra cui la
   revisione MD5 del precache aggiornata.
+
+## Riconciliazione con develop - 2026-11-26
+
+Perimetro restore associazione, import, quote, verbali, ricevute e gateway pagamenti implementato. Mailing e incoerenza tariffe hanno ora SIP-041/042 separati; non dichiararli gia disponibili.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

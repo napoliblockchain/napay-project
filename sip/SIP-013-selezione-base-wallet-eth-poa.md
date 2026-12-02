@@ -6,6 +6,9 @@
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-04-21
 
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
+
 ## Contesto
 Sono presenti tre repository wallet con genealogia evolutiva:
 - `bolt` -> legacy Yii1
@@ -39,3 +42,12 @@ Esito confronto tecnico:
 - `/var/www/napay-project/tokenpay/themes/adminlte/wallets/view.php`
 - `/var/www/napay-project/tokenpay/themes/adminlte/layouts/main-sidebar.php`
 - `/var/www/napay-project/tokenpay/components/Erc20.php`
+
+## Riconciliazione con develop - 2026-11-26
+
+Scelta poawallet motivata e gia applicata, non riaprire confronto con Bolt/Tokenpay archiviati.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

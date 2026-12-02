@@ -6,6 +6,9 @@
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-04-21
 
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
+
 ## Contesto
 Per ridurre dispersione sviluppo, servono regole chiare su quali repo restano attivi e quali vanno in archive.
 
@@ -76,3 +79,19 @@ Decisione rimandata a dopo Step 1.4, quando poawallet e piu stabile. Aprire valu
 - `/var/www/napay-project/bolt`
 - `/var/www/napay-project/poawallet`
 - `/var/www/napay-project/tokenpay`
+
+## Esecuzione (2026-11-26)
+- Archiviati su GitHub dall'utente: `tokenpay`, `bolt`, `napay2`, `ttsnodes`, `store-wallet`.
+- `napay-docs` reso privato (conteneva chiavi della chain v1, dismessa).
+- `ttstoken` lasciato pubblico. `packages`: da archiviare (nessun uso nella v2); i submodule
+  puntano a repository personali `jambtc/*` e a `nigrosimone/CodiceFiscale` (di terzi).
+
+
+## Riconciliazione con develop - 2026-11-26
+
+Policy e archiviazione Bolt/Tokenpay/store-wallet confermate. Packages indicato da archiviare dopo verifica consumatori; non assegnare porting a repo archiviati.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

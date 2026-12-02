@@ -1,10 +1,13 @@
 # SIP-018 - Napay: migrazione AdminLTE a Tabler
 
-- Stato: IN_PROGRESS (pilota layout e dashboard verificato; migrazione completa aperta)
+- Stato: IN_PROGRESS
 - Area: Backoffice / UI / Accessibilita
 - Repo: `napay`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-10-23
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -158,3 +161,12 @@ Direzione brand concordata: wordmark `napay` minuscolo serif deciso,
 verde profondo/avorio come riferimento fornito; Napay senza sottotitolo,
 `POINT OF SALE` esclusivamente POS. Ridisegno simbolo/logo ancora da realizzare,
 non incluso nel lotto UI e non bloccante per provisioning/pagamenti.
+
+## Riconciliazione con develop - 2026-11-26
+
+Tabler, macroaree e primo lotto elenchi/profilo implementati. Restano copertura form/dettagli e verifica UI complessiva. Fix offline e select socio appartengono a branch separati, non ancora a develop.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

@@ -1,6 +1,6 @@
 # SIP-021 - POS: login operatori, negozi autorizzati e apertura esclusiva
 
-- Stato: IN_PROGRESS (sessioni, C1 e catalogo C2/C3 implementati; backoffice C4 e aperture in lavorazione).
+- Stato: COMPLETED
 - Area: POS / Autenticazione / Autorizzazioni / Integrazione Napay.
 - Repo: `pos`, `napay`; orchestratore per documentazione e integrazione.
 - Branch target: `feature/v2-yii2-php83-docker`.
@@ -8,6 +8,9 @@
 - Dipendenze: SIP-004 (porting POS), SIP-009 (contratti API), SIP-020 (backend Napay).
 - Regola di esecuzione: prima approvazione di questo SIP e dei dettagli della
   fase interessata, poi implementazione in piccoli commit verificati.
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -723,3 +726,12 @@ definizione e approvazione dei dettagli tecnici ancora aperti.
 - [Stato e limiti preview](../pos/v2/README.md).
 - Il test `pos/v2/tests/api-contract.cjs` controlla struttura e riferimenti
   della proposta, non e un test di integrazione del backend.
+
+## Riconciliazione con develop - 2026-11-26
+
+Sessioni, grant, catalogo, inviti/backoffice C4, lock/aperture e TTS presenti. Header e OpenAPI indicati come sola proposta/parziali nelle note iniziali sono obsoleti rispetto ai file attuali.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.
