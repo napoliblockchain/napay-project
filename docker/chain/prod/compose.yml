@@ -3,10 +3,18 @@
 # Configurazione in .env accanto a questo file (vedi .env.example). Procedura: guida privata della VPS chain.
 name: napay-chain
 
+# Bound Docker stdout/stderr retention; application data volumes are unaffected.
+x-chain-logging: &chain-logging
+  driver: json-file
+  options:
+    max-size: "20m"
+    max-file: "3"
+
 services:
   # strumenti a riga di comando, mai in esecuzione continua:
   #   docker compose run --rm tools node init.mjs | deploy.mjs | mint.mjs
   tools:
+    logging: *chain-logging
     build: ../tools
     image: napay/chain-tools:prod
     profiles: ["tools"]
@@ -22,6 +30,7 @@ services:
     networks: [chain]
 
   besu:
+    logging: *chain-logging
     image: hyperledger/besu:26.9.0
     restart: unless-stopped
     user: "1000:1000"
@@ -55,6 +64,7 @@ services:
     networks: [chain]
 
   caddy:
+    logging: *chain-logging
     image: caddy:2.8.4-alpine
     restart: unless-stopped
     # 80 e 443 aperte a tutti: servono a Let's Encrypt; il filtro sugli IP e nel Caddyfile
@@ -81,6 +91,7 @@ services:
   # --- Block explorer (profilo "explorer"): Blockscout in sola lettura, servito da Caddy su EXPLORER_DOMAIN.
   # Nessuna porta pubblicata, nessuna uscita verso internet; Besu raggiunto sulla rete interna (RPC pubblico invariato).
   explorer-db:
+    logging: *chain-logging
     image: postgres:17.6-alpine
     profiles: ["explorer"]
     restart: unless-stopped
@@ -101,6 +112,7 @@ services:
     networks: [explorer]
 
   explorer-backend:
+    logging: *chain-logging
     image: ghcr.io/blockscout/blockscout:9.0.2
     profiles: ["explorer"]
     restart: unless-stopped
@@ -146,6 +158,7 @@ services:
     networks: [chain, explorer]
 
   explorer-frontend:
+    logging: *chain-logging
     image: ghcr.io/blockscout/frontend:v2.3.5
     profiles: ["explorer"]
     restart: unless-stopped
