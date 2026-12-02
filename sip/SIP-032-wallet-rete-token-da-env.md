@@ -1,10 +1,13 @@
 # SIP-032 - Wallet: una rete e un token dalle variabili d'ambiente
 
-- Stato: FATTO (2026-11-16)
+- Stato: COMPLETED
 - Area: Wallet / Blockchain / Sicurezza
 - Repo: `poawallet`, `napay-project` (compose, launcher)
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-11-16
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -56,3 +59,12 @@ Configurazione nelle variabili d'ambiente, non nell'app; nel wallet resta solo
 - Provato sulla sandbox (2026-11-16): `--check` rifiuta permessi larghi, file
   nel repository, token o RPC non validi; deploy completo con immagine prod
   (login 200, `/debug` e `/gii` 404), poi sandbox riportata in dev.
+
+## Riconciliazione con develop - 2026-11-26
+
+Rete/token da env gia implementati; normalizzato FATTO a COMPLETED.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

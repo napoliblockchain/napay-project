@@ -6,6 +6,9 @@
 - Branch target: feature/v2-yii2-php83-docker
 - Segnalato: 2026-04-21
 
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
+
 ## Contesto
 poawallet e migliore base funzionale wallet ETH/POA. tokenpay contiene moduli utili (admin/network/mailbox/logs/push) che possono accelerare evoluzione prodotto.
 
@@ -412,3 +415,12 @@ Check gitleaks (storia completa, tutti i repo; tutti pubblici tranne tokenpay):
 - Incidente: durante i test l'output di un errore ha mostrato in conversazione le chiavi sealer, `COOKIE_VALIDATION_KEY` e la chiave privata VAPID. Cookie key e VAPID ruotate; chiavi sealer da sostituire sulla chain di produzione.
 - `symfony/mime` 7.4.22, `symfony/yaml` 5.4.54 (nuove CVE).
 - Test: firma 1000 campioni (`tests/standalone/sign-transaction.php`); integrazione chain 22/22 in modalita rigorosa; gestore errori con canarino.
+
+## Riconciliazione con develop - 2026-11-26
+
+Unificazione wallet gia conclusa; SSE/push e sicurezza successive hanno SIP separati.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

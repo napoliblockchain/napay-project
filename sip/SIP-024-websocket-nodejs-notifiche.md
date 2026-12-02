@@ -1,6 +1,6 @@
 # SIP-024 - WebSocket Node.js al posto del motore socket PHP
 
-- Stato: OPEN - scelta Node.js confermata dall'utente; contratto e rollout da approvare.
+- Stato: OPEN
 - Area: Realtime / Notifiche / Docker / Sicurezza / Affidabilita.
 - Repo: `napay-project`, `napay`, `pos`, `poawallet`.
 - Branch proposto: `feature/v2-realtime-node`, worktree separato da assegnare.
@@ -8,6 +8,9 @@
 - Dipendenze: SIP-002, SIP-008, SIP-009, SIP-014, SIP-016, SIP-021, SIP-023.
 - Perimetro di questo commit: analisi e documentazione, nessuna implementazione,
   upgrade, modifica gateway, avvio container o rimozione di servizi esistenti.
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -241,3 +244,12 @@ il perimetro del collaudo al 23/11 per un nuovo sottosistema non verificato.
 Fonti consultate il 2026-11-12; nessun test runtime o benchmark eseguito per
 questa analisi documentale. I sorgenti locali sono riferimenti, non approvazione
 retroattiva dei loro controlli o delle versioni dipendenza.
+
+## Riconciliazione con develop - 2026-11-26
+
+Node unificato non implementato come proposto. Wallet usa invece Go/SSE (SIP-029), integrazione Napay futura SIP-027: chiarire eventuale esigenza Node residua, non avviare un secondo motore per inerzia.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

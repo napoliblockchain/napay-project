@@ -1,10 +1,13 @@
 # SIP-035 - Gestione password di Napay e del wallet
 
-- Stato: COMPLETED (punti 1-5; due fattori e rehash al login esclusi)
+- Stato: COMPLETED
 - Area: Account e sicurezza
 - Repo: `napay`, `poawallet`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-11-18
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 Napay e il wallet (poawallet) hanno solo il recupero della password via email
@@ -53,3 +56,12 @@ wallet `bc7059b`, `0828e6e` (+ accenti `0074e6e`, test eseguibile da checkout
 pulito `1c96d3c`). Test: Napay cambio password 50 e runtime completa verde,
 wallet 38. Aperti: rehash degli hash v1 al login, due fattori, reinvio della
 mail di avviso se l'SMTP fallisce.
+
+## Riconciliazione con develop - 2026-11-26
+
+Cambio/reset password Napay/wallet gia integrati; 2FA e rehash esclusi dal perimetro chiuso.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

@@ -6,6 +6,9 @@
 - Branch target: `feature/v2-*`
 - Segnalato: 2026-11-14
 
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
+
 ## Contesto
 La fase 3 di SIP-021 ([contratto](SIP-021/PAGAMENTO-TTS-CONTRATTO.md)) rileva i
 pagamenti TTS solo quando il POS chiede lo stato, piu un comando one-shot per le
@@ -44,3 +47,12 @@ verra ripreso, l'ascoltatore di Napay sara quel servizio, non un secondo process
   le regole della fase 3 e solo cosi cambia stato;
 - il controllo periodico del POS e il comando one-shot restano come ripiego.
 
+
+## Riconciliazione con develop - 2026-11-26
+
+Napay usa polling/sweep. Collegamento listener Go al backend Napay non implementato; riusare SIP-029 invece di duplicare indicizzatore.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

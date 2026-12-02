@@ -1,6 +1,6 @@
 # SIP-026 - Napay: dashboard con grafici per ruolo
 
-- Stato: OPEN - proposta dell'agente Napay su richiesta dell'utente (2026-11-12);
+- Stato: OPEN
   numero confermato dal master e inserito nell'indice (2026-11-12).
 - Area: Backoffice / UI / Reportistica.
 - Repo: `napay`; orchestratore per documentazione.
@@ -8,6 +8,9 @@
 - Segnalato: 2026-11-12.
 - Dipendenze: SIP-025 (menu), SIP-020 (associazione e quote), SIP-021 C4,
   SIP-023 (ruoli e scope).
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -102,3 +105,12 @@ attivita POS, importi o incassi merchant dai contatori legacy. Scelta libreria,
 versione/licenza e vulnerabilita restano da verificare prima di aggiungerla;
 questa conferma del numero non approva una nuova dipendenza. L'agente C4/B0
 prosegue fase2 senza attendere dashboard o file UI del master.
+
+## Riconciliazione con develop - 2026-11-26
+
+Dashboard contiene riepiloghi/contatori; grafici per ruolo e relativa libreria non implementati nel perimetro ispezionato.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

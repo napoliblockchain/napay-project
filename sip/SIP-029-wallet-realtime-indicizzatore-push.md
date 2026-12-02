@@ -1,9 +1,12 @@
 # SIP-029 - Wallet realtime: indicizzatore della chain e push (Go)
 
-- Stato: APPROVATO (decisioni utente 2026-11-15), in sviluppo per passi
+- Stato: IN_PROGRESS
 - Area: Wallet / Blockchain / Notifiche
 - Repo: `poawallet` (servizio in `poawallet/realtime`), `napay-project` (compose, launcher)
 - Branch target: `feature/v2-yii2-php83-docker` (poawallet)
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 Il wallet legge i dati con tre cicli dal browser: `blockchain/ethtx` ogni 6 s,
@@ -91,3 +94,12 @@ sincronizzazione resta sconosciuto (pallino grigio). Esiste in parallelo
   - chiave condivisa in `napay-local-data/wallet-realtime/push-key` (secret
     Docker per wallet-web e wallet-realtime), gateway `/events` senza buffer.
 - Passo 2b (da fare): notifiche web push inviate dal servizio Go.
+
+## Riconciliazione con develop - 2026-11-26
+
+Go indexer e SSE wallet presenti in develop; web push2b e pulizia completa sorgenti/processi legacy restano da attestare/completare.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

@@ -1,12 +1,15 @@
 # SIP-022 - Provisioning automatico merchant, negozi e POS su BTCPay Server
 
-- Stato: OPEN - requisiti e ownership confermati, disegno tecnico da approvare.
+- Stato: COMPLETED
 - Area: Napay / BTCPay / Provisioning / Sicurezza.
 - Repo: `napay`, `pos`; orchestratore per documentazione/integrazione.
 - Branch target: `feature/v2-yii2-php83-docker`; ownership file da riservare.
 - Segnalato: 2026-11-12.
 - Dipendenze: SIP-008, SIP-009, SIP-020, SIP-021.
 - Gate: prima contratto/versione/permessi e decisioni aperte, poi piccoli step.
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -411,3 +414,12 @@ generazione 2).
 - Test: link worker 83 (creazione, aggiornamento, ambiguità, HTTPS), collaudo
   reale 20 (webhook registrato con URL ed eventi; consegna firmata registrata,
   doppione, firma errata e segreto di un altro store rifiutati).
+
+## Riconciliazione con develop - 2026-11-26
+
+Provisioning account/store/POS, chiavi P3, worker/retry/fencing, impostazioni, xpub e webhook implementati, con prove regtest documentate. Non implica che ogni store legacy abbia xpub/mapping pronto in produzione.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

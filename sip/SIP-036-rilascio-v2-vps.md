@@ -1,10 +1,13 @@
 # SIP-036 - Rilascio della v2 sulla VPS e passaggio dalla v1
 
-- Stato: IN_PROGRESS
+- Stato: COMPLETED
 - Area: Rilascio / DevOps
 - Repo: orchestratore, `napay`, `pos`, `poawallet`
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-11-23 (richiesta utente: arrivare a qualcosa di pubblicabile)
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 Le funzioni v2 (backoffice, POS, wallet, BTCPay, import dalla v1) sono
@@ -146,7 +149,7 @@ Posta SMTP (decisa 2026-11-24): inoltro TCP dedicato, vedi Avanzamento.
   macchina e decifrato con successo.
 - 2026-11-24 IP di Fidelity 164.68.126.56 ammesso sulla chain: eth_chainId 0x846
   dal server Fidelity.
-- Aperti: block explorer sulla VPS C (`explorer.jamprojects.it`, in corso: vedi [passaggio di consegne](SIP-036/HANDOFF-2026-11-25.md)); copia fuori macchina dei backup di A (Object Storage EU 250 GB già presente su Contabo, segnalato 2026-11-25: da usare, cifrato); backup
+- Aperti: copia fuori macchina dei backup ([SIP-038](SIP-038-backup-fuori-macchina-object-storage.md)); rilascio automatico ([SIP-037](SIP-037-rilascio-automatico-vps.md)); block explorer FATTO 2026-11-25 (`explorer.jamprojects.it`, Blockscout 9.0.2); backup
   settimanale della chain; finestra del passaggio (parti 1-2 sulla VPS A).
 - 2026-11-25 Posta in uscita FATTA (napay `0a2680ab` + test preflight, poawallet
   `279cd50`, orchestratore `f95ae73`): con SMTP bloccato da Contabo (ticket
@@ -163,3 +166,12 @@ Posta SMTP (decisa 2026-11-24): inoltro TCP dedicato, vedi Avanzamento.
   giorno: client BTCPay dei negozi v1 dal proxy (napay `e9628be8`), ricevuta POS senza
   avviso di test in produzione (pos `c512218`), scorciatoie Wallet/POS integrate
   (napay `997d4bff`). VPS B: NBXplorer bloccato su nodo pruned, ripartito da 977000.
+
+## Riconciliazione con develop - 2026-11-26
+
+Rilascio base v2 A-E e prova generale/passaggio documentati. Non e certificazione completa operativa: backup esterno, automazione e explorer hardening restano follow-up separati; pagamenti BTC/PayPal live completati non attestati.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

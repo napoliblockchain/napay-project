@@ -1,10 +1,13 @@
 # SIP-017 - Blockchain POA: Hyperledger Besu + TTS Token
 
-- Stato: OPEN
+- Stato: COMPLETED
 - Area: Blockchain Infrastructure
 - Repo: `ttstoken` (https://github.com/napoliblockchain/ttstoken.git)
 - Branch target: n/a (infrastruttura separata)
 - Segnalato: 2026-05-15
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -183,3 +186,17 @@ Prossimi passi produzione:
 - [ ] Faucet napay nel `.env` del wallet; nodo RPC nel pannello Blockchains/Nodes
 - [ ] Backup cifrato di `chain_data` fuori macchina, verifica del ripristino
 - [ ] Fidelity: proprio faucet e contratti sulla stessa chain (attivita separata)
+
+## Riconciliazione con develop - 2026-11-26
+
+Fondazione chain2118 Besu/QBFT e contratto TTS presenti, deploy documentato. IBFT/sealers e parametri vecchi sono storici; backup periodico/explorer e nuovo token non riaprono il deploy base (SIP-038/036/028).
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.
+
+Parametro corrente del compose verificato: Besu accetta Host `besu` sulla
+rete interna; Caddy riscrive Host per la RPC pubblica. La vecchia indicazione
+allowlist del dominio pubblico appartiene al piano iniziale, non al compose
+attuale. Titolo dell'indice aggiornato da IBFT2 a QBFT.

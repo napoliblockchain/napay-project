@@ -1,11 +1,14 @@
 # SIP-033 - Pagamenti BTC dal POS
 
-- Stato: APPROVATO (2026-11-17), in corso
+- Stato: COMPLETED
 - Area: POS / Napay / BTCPay / Pagamenti
 - Repo: `pos`, `napay`, `napay-project` (collaudo)
 - Branch target: `feature/v2-yii2-php83-docker`
 - Segnalato: 2026-11-17
 - Dipendenze: SIP-021 (POS, aperture), SIP-022 (store, app POS, xpub, webhook per store)
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -232,3 +235,12 @@ connessioni web/worker/migrator, regressioni ruoli e provisioning passo1.
 - Pagamento sul regtest: il POS passa a "ricevuto" e poi "confermato";
   fattura scaduta o non valida mostrata come tale.
 - Storico e totali aggiornati; nessun segreto nei log; test e collaudo verdi.
+
+## Riconciliazione con develop - 2026-11-26
+
+Passi1-6, backend/API, tasto/QR, storico, totali/ricevuta e collaudo regtest documentati. Pagamento reale BTC in produzione non provato in questo audit.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.

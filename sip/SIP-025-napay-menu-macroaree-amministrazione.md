@@ -1,12 +1,15 @@
 # SIP-025 - Napay: menu per macroaree e amministrazione per sezioni
 
-- Stato: IMPLEMENTED - navigazione, gruppi e redirect verificati (2026-11-13).
+- Stato: COMPLETED
 - Area: Backoffice / UI / Navigazione.
 - Repo: `napay`; orchestratore per documentazione.
 - Branch target: `feature/v2-yii2-php83-docker`.
 - Segnalato: 2026-11-12.
 - Dipendenze: SIP-018 (Tabler), SIP-023 R3c (portale soci/operatori e menu),
   SIP-021 C4 (Terminali POS).
+
+> Riconciliazione 2026-11-26: note iniziali e log precedenti sono storici.
+> Stato, evidenze e residui correnti nella sezione finale e nel [riscontro develop](AUDIT-DEVELOP-2026-11-26.md).
 
 ## Contesto
 
@@ -126,3 +129,12 @@ locale, nessuna scrittura anagrafica/configurazione. Primo smoke corretto per
 selettore login del test; nessun bypass TLS globale. Filtri/ordinamenti dei
 controller dedicati preservati. Vecchie view admin non piu raggiunte dall'index,
 conservate per la finestra di compatibilita prevista; grafici fuori SIP-025.
+
+## Riconciliazione con develop - 2026-11-26
+
+Menu macroaree implementato e verificato; normalizzato IMPLEMENTED a COMPLETED.
+
+Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
+[AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
+Le note di esecuzione precedenti restano storiche; questo stato non attesta
+un nuovo collaudo funzionale o un rilascio sulle VPS.
