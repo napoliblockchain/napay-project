@@ -94,10 +94,10 @@ services:
       REDIS_URL: redis://redis-main:6379
       NOTIFY_CHANNEL: poawallet:notify
       NOTIFY_BACKEND_URL: http://wallet-web
-      NOTIFY_INTERNAL_SECRET: "${NOTIFY_INTERNAL_SECRET}"
-      NOTIFY_ALLOWED_ORIGINS: "${NOTIFY_ALLOWED_ORIGINS}"
+      # vuoto = solo la stessa origine della richiesta (ws-notify/src/session.js)
+      NOTIFY_ALLOWED_ORIGINS: "${NOTIFY_ALLOWED_ORIGINS:-}"
     ports:
-      - "${WS_NOTIFY_HOST_PORT}:14800"
+      - "127.0.0.1:${WS_NOTIFY_HOST_PORT:-18110}:14800"
     depends_on:
       wallet-web:
         condition: service_healthy
