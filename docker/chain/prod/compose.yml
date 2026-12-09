@@ -126,6 +126,8 @@ services:
       # Besu senza API trace/debug e senza storico completo: niente transazioni interne ne' saldi storici
       ETHEREUM_JSONRPC_DISABLE_ARCHIVE_BALANCES: "true"
       INDEXER_DISABLE_INTERNAL_TRANSACTIONS_FETCHER: "true"
+      # Block reward indexing calls trace_block, which is intentionally unavailable.
+      INDEXER_DISABLE_BLOCK_REWARD_FETCHER: "true"
       INDEXER_DISABLE_PENDING_TRANSACTIONS_FETCHER: "true"
       DATABASE_URL: postgresql://blockscout:${EXPLORER_DB_PASSWORD:?}@explorer-db:5432/blockscout
       ECTO_USE_SSL: "false"
