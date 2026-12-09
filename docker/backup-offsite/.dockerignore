@@ -5,3 +5,11 @@
 !private-inputs.sh
 !tools.sh
 !seal-set.sh
+!upload-set.sh
+!catalog-state.sh
+!fetch-manifest.sh
+!s3-client.sh
+!verify-manifest.sh
+!fetch-member.sh
+!fetch-cipher.sh
+!recover-file.sh
