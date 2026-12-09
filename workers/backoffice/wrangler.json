@@ -1,0 +1,9 @@
+{
+  "name": "napay-backoffice-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-03",
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "dev": { "ip": "127.0.0.1", "port": 31571, "inspector_port": 31572 }
+}

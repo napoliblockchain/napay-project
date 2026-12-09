@@ -13,33 +13,8 @@ source "$(dirname -- "$0")/private-inputs.sh"
 offsite_private_path "$config" config
 offsite_private_path "$encrypted" backup
 [[ -z $ca ]] || offsite_private_path "$ca" public
-[[ $(stat -c '%s' -- "$config") -le 16384 ]] || fail 'configuration is too large.'
-declare -A values=()
-while IFS= read -r line || [[ -n $line ]]; do
-    [[ -z $line || $line == \#* ]] && continue
-    [[ $line != *$'\r'* && $line == *=* ]] || fail 'malformed configuration line.'
-    field=${line%%=*}; value=${line#*=}
-    case $field in
-        S3_ENDPOINT|S3_BUCKET|S3_PREFIX|S3_REGION|S3_ACCESS_KEY_ID|S3_SECRET_ACCESS_KEY) ;;
-        *) fail 'unsupported configuration field.' ;;
-    esac
-    [[ ! -v values[$field] && -n $value ]] || fail 'duplicate or empty configuration field.'
-    values[$field]=$value
-done < "$config"
-for field in S3_ENDPOINT S3_BUCKET S3_PREFIX S3_REGION S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY; do
-    [[ -v values[$field] ]] || fail 'required configuration field is missing.'
-done
-[[ ${values[S3_ENDPOINT]} =~ ^https://[a-z0-9][a-z0-9-]{0,62}\.contabostorage\.com$ ]] \
-    || fail 'a Contabo HTTPS endpoint without path or credentials is required.'
-[[ ${values[S3_BUCKET]} =~ ^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$ ]] || fail 'invalid bucket name.'
-[[ ${values[S3_PREFIX]} =~ ^[a-zA-Z0-9][a-zA-Z0-9_/-]{0,119}$ && ${values[S3_PREFIX]} != */ \
-    && ${values[S3_PREFIX]} != *//* ]] || fail 'invalid backup prefix.'
-[[ ${values[S3_REGION]} =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,39}$ ]] || fail 'invalid S3 region.'
-for field in S3_ACCESS_KEY_ID S3_SECRET_ACCESS_KEY; do
-    value=${values[$field]}
-    [[ $value =~ ^[A-Za-z0-9/+=_-]+$ && ${#value} -ge 8 && ${#value} -le 256 ]] \
-        || fail 'invalid credential format.'
-done
+source "$(dirname -- "$0")/s3-client.sh"
+offsite_load_s3_config
 name=$(basename -- "$encrypted")
 [[ $name =~ ^[A-Za-z0-9][A-Za-z0-9._-]{0,179}\.gpg$ ]] || fail 'expected a completed .gpg archive.'
 scratch=$(mktemp -d)
@@ -57,14 +32,7 @@ if $check; then
     printf 'Backup upload preflight complete; no network request made.\n'
     exit 0
 fi
-command -v rclone >/dev/null || fail 'rclone is unavailable.'
-# Do not inherit credentials, proxies, debug options or backend overrides.
-client=(env -i PATH="$PATH" HOME="$scratch" TMPDIR="$scratch" LC_ALL=C rclone)
-{
-    printf '[offsite]\ntype = s3\nprovider = Other\nenv_auth = false\n'
-    printf 'endpoint = %s\nregion = %s\n' "${values[S3_ENDPOINT]}" "${values[S3_REGION]}"
-    printf 'access_key_id = %s\nsecret_access_key = %s\n' "${values[S3_ACCESS_KEY_ID]}" "${values[S3_SECRET_ACCESS_KEY]}"
-} > "$scratch/rclone.conf"
+offsite_prepare_s3_client
 digest=$(sha256sum -- "$encrypted" | cut -d' ' -f1)
 destination="offsite:${values[S3_BUCKET]}/${values[S3_PREFIX]}/$digest-$name"
 options=(--config "$scratch/rclone.conf" --immutable --checksum --retries 3 \
