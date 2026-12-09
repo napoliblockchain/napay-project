@@ -64,6 +64,7 @@ Piano condiviso Napay/POS, ownership file e obiettivo 23/11/2026:
 | [SIP-042](SIP-042-quote-soci-merchant-developer-pf.md) | Quote coerenti e merchant developer PF | Associazione / Merchant | OPEN |
 | [SIP-043](SIP-043-wallet-footer-napoli-blockchain.md) | Footer wallet Napoli Blockchain, senza release | Wallet / UI | OPEN |
 | [SIP-044](SIP-044-bitcoin-community-mappa-lightning-chiusura-cassa.md) | Comunita Bitcoin: mappa, Lightning, chiusura cassa e cartelli | Merchant / POS / Bitcoin | OPEN |
+| [SIP-046](SIP-046-napay-cloudflare-workers.md) | Backoffice Napay su Cloudflare Workers | Architettura / Backoffice | IN_PROGRESS |
 
 Legenda stati: OPEN | VERIFY | IN_PROGRESS | COMPLETED | REJECTED
 
