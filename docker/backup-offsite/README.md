@@ -63,7 +63,7 @@ It tests data recovery, TLS trust/hostname failures, invalid credentials,
 duplicate retries and refusal to replace a different existing remote object.
 This is not a Contabo policy test, a MySQL restore or a Besu restore.
 
-The runtime commands are `encrypt`, `upload`, `seal-set`, `upload-set` and `version`. Mount only the
+The runtime commands are `encrypt`, `upload`, `seal-set`, `upload-set`, `catalog-state`, `fetch-manifest`, `verify-manifest`, `fetch-member`, `recover-file` and `version`. Mount only the
 inputs needed by each phase, use the host UID/GID for the private files and:
 
 - Both phases: `--read-only --cap-drop ALL --security-opt no-new-privileges`,
@@ -101,9 +101,9 @@ Errors preserve the local archive. SHA256 here is not a producer signature.
 
 - Contabo credentials, real bucket policies, object versioning/retention and
   live-provider validation; approval of endpoint/bucket and key custody.
-- A durable manifest of backup sets and automatic retry selection.
+- Automatic queue selection and scheduling (durable encrypted sets already exist).
 - Integration with existing local backup service and failure reporting.
-- Consistent chain backup, external key custody, download and full restore tests.
+- Production cold-chain capture, external key custody and live-provider recovery tests.
 - User approval of remote retention, bucket policies and production activation.
 
 ## Durable encrypted sets
@@ -161,7 +161,7 @@ Manifest rows identify remote members as `<sha256>-<member-name>` under the
 configured bucket/prefix. The encrypted manifest itself is stored as
 `<sha256>-manifest.sha256.gpg`; its ciphertext hash is in the local receipt.
 This supports later recovery, but an independent remote inventory/download
-and MySQL/Besu restore remain separate work. There is no global remote catalog
+and production MySQL/Besu recovery remain separate work; D1/D2 cover synthetic restores. There is no global remote catalog
 or signed provenance assertion. Loss of local state requires inventory/recovery,
 not trusting guessed object names.
 
@@ -271,3 +271,168 @@ dataset generation. A recovery catalog must distinguish the plaintext set
 identity from its publication contexts. Do not delete older manifests or
 receipts automatically when rotating credentials; remote retention and cleanup
 require a separate reviewed procedure.
+
+## Offline upload-state catalog (E1)
+
+```sh
+bash docker/backup-offsite/catalog-state.sh /absolute/private/upload-state
+# Container dispatcher: catalog-state /state (mount /state read-only).
+bash tests/backup-offsite-catalog.sh
+```
+
+Reads only validated C1 cache/receipts under a shared nonblocking directory
+lock. No config, key, network, decryption or writes to upload state. Emits TSV
+only after validating every published context, with hashes and `prepared` or
+`historical_complete` status; a missing receipt has unknown archive count `-`.
+The latter status is historical, not remote availability or authenticated
+provenance. Context order is lexical, not chronological. Unpublished
+`.preparing.*` directories are excluded; nothing is cleaned automatically.
+Limits: 4096 contexts, 64 KiB per cached envelope. Corrupt metadata, receipts,
+permissions, symlinks or an active uploader lock fail without partial output.
+
+Keep reports private. Remote inventory without local state is not implemented.
+Recovery gates and remaining operational work: [SIP-038 recovery runbook](../../sip/SIP-038/RECUPERO.md).
+
+## Fetch an encrypted manifest by known hash (E2)
+
+Arguments to the tools container dispatcher:
+
+```sh
+fetch-manifest --check /inputs/recovery.env CIPHERTEXT_SHA256 /download /inputs/ca.crt
+fetch-manifest /inputs/recovery.env CIPHERTEXT_SHA256 /download /inputs/ca.crt
+```
+
+The CA argument is optional; normal system trust stays enabled. Use a private
+recovery S3 config with read-only credentials, not the production uploader's
+credentials where separate permissions are available. Config has the same six
+literal fields and endpoint restrictions as upload. Mount config/CA read-only,
+only the private output directory writable, and never mount a recovery private
+key. Preflight can use `--network none` and makes no state changes.
+
+This retrieves exactly `<hash>-manifest.sha256.gpg` under the configured prefix.
+Supply the ciphertext SHA256 from an independent receipt/evidence, not a guessed
+filename or an untrusted latest index. The command does not list a bucket,
+select a set, download archive members, decrypt data or restore a database.
+Rclone uses a clean client environment, verified TLS, finite retries/timeouts,
+and bounded reads/transfer; only manifests of 1-65536 bytes are accepted.
+The SHA256 and asymmetric envelope structure must validate before atomic
+no-replace publication as `/download/<hash>-manifest.sha256.gpg` (0600).
+Raw SDK diagnostics are suppressed; errors clean only their own temporary
+files. An existing destination is an error, even if its bytes are identical.
+
+Envelope inspection cannot verify encrypted integrity or producer identity.
+Offline decryption, manifest grammar checks and archive recovery remain
+separate gates. The provider's actual read-only policy and egress/redirect
+confinement still need production validation; a configured hostname alone
+is not an enforced network allowlist. No live Contabo access in these tests.
+
+`tests/backup-offsite-fetch-manifest.sh` exercises the command offline using
+real synthetic GPG ciphertext and a mocked client. `backup-offsite-e2e.sh`
+checks the same command against isolated real TLS S3. Config parsing/client
+setup live in `s3-client.sh`, shared with upload without widening its contract.
+
+## Verify an already decrypted manifest offline (E3a, pending review)
+
+Container dispatcher arguments:
+
+```sh
+verify-manifest /inputs/manifest.sha256 EXPECTED_PLAINTEXT_SHA256
+```
+
+Run with `--network none`, private input mounted read-only and no recovery key
+or S3 configuration. Supply the plaintext digest from independent evidence
+(`source_sha256` in the receipt), not a newly calculated digest of an untrusted
+file. This command does not decrypt: use it only after successful offline GPG
+recovery into a private file; never feed unverified GPG stdout into an importer.
+
+Reads a bounded private snapshot, checks the expected hash and canonical C1
+format: 1-16 rows, lowercase SHA256, two spaces, safe ASCII `.gpg` basenames,
+no duplicate names. NUL, CRLF and missing final newline are refused. Only after
+all checks succeed does stdout receive TSV `sha256`, `member`, `object` with
+safe `<sha256>-<member>` object basenames. Protect redirected reports with
+umask077. The source is not changed. No network, member download, private key,
+archive extraction or DB operation; no provenance/availability assertion.
+
+Test: `bash tests/backup-offsite-verify-manifest.sh`.
+
+## Fetch one ciphertext member (E3b, pending review)
+
+Container dispatcher arguments:
+
+```sh
+fetch-member --check /inputs/recovery.env /inputs/manifest.sha256 EXPECTED_PLAINTEXT_SHA256 data.sql.gz.gpg 1073741824 /download /inputs/ca.crt
+fetch-member /inputs/recovery.env /inputs/manifest.sha256 EXPECTED_PLAINTEXT_SHA256 data.sql.gz.gpg 1073741824 /download /inputs/ca.crt
+```
+
+The byte ceiling is required, canonical decimal, 1 through 107374182400
+(100 GiB); choose according to the reviewed recovery plan and available space.
+The example permits 1 GiB, not a measured archive size. C1 does not record
+member sizes. Transfer deadline is 30 minutes, idle timeout 30 seconds; retries
+are bounded and failures do not resume partial files automatically.
+
+The manifest must have been successfully decrypted offline. Its plaintext
+hash must come from independent evidence. The command reuses `verify-manifest`
+and selects exactly one listed `.gpg` basename from its complete report; it
+never trusts a caller-supplied member hash or URL. Output is the private file
+`<ciphertext-sha256>-<member>`, published without replacement after size,
+checksum and OpenPGP-envelope checks. No decryption, extraction, DB import or
+producer-signature assertion. A failure cleans only its own staging.
+
+Use the existing hardened container profile with no private key or original
+dumps mounted. Mount recovery config, plaintext manifest metadata and CA
+read-only, private output writable. Preflight can use network none and creates
+no output files; real transfer needs approved TLS egress and read-only storage
+permissions. Egress/redirect and live-provider policy gates remain open.
+
+`fetch-cipher.sh` shares the bounded transfer with `fetch-manifest`, whose
+64 KiB / 1 minute limits remain unchanged. Tests:
+`bash tests/backup-offsite-fetch-member.sh`; shared TLS fixture covers a real
+selected C1 member and rejection of an explicit insufficient byte limit.
+
+## Offline integrity-checked decryption (E3c, pending review)
+
+Run only on a trusted recovery machine. Never copy a recovery private key or
+passphrase onto production uploaders, S3, Git, chat or application `.env` files.
+Use a separate container with **`--network none`**, no S3 config, read-only
+root/cap-drop/no-new-privileges, and private tmpfs for `/tmp`. Mount recovery
+key/ciphertext/passphrase read-only and only the private plaintext output
+writable. The tools image contains the existing client, but recovery does not
+invoke it; network isolation is an operator/deployment requirement.
+
+Container dispatcher arguments (example for a manifest):
+
+```sh
+recover-file /inputs/private.gpg FULL_PRIMARY_FINGERPRINT /inputs/manifest.gpg CIPHERTEXT_SHA256 65536 /recovered manifest.sha256 /inputs/passphrase
+```
+
+The passphrase-file argument is optional only for an unprotected recovery key;
+a protected key without it fails noninteractively. File must be private and
+nonempty, at most 4 KiB; GPG reads its first line through a newly opened file
+descriptor, never via argument or environment. Prepare temporary passphrase
+files only on trusted encrypted storage/tmpfs; do not retain them as routine
+configuration. Key export must contain exactly one primary secret key, at most
+16 MiB; encryption subkeys are supported. Pin the full primary fingerprint
+from independent custody records, not from an untrusted key file.
+
+Required plaintext byte ceiling is canonical decimal, 1..100 GiB, enforced by
+GPG `--max-output`. Key inspection/import deadlines are one minute each;
+decryption deadline is 30 minutes. The command checks ciphertext SHA256 before
+and after recovery, uses a fresh isolated GPG keyring without user options or
+online key retrieval, and requires one successful protected MDC/AEAD message
+for the pinned primary key. Output is nonempty, 0600 and atomically published
+without replacement only after all checks. Failures remove own keyring and
+unpublished plaintext; original keys/ciphertexts remain untouched. Existing
+destinations and symlinks are refused.
+
+This verifies OpenPGP decryption/integrity, not producer identity or the payload
+format. A recovered manifest still requires `verify-manifest` with its independent
+plaintext hash. A recovered gzip/tar/SQL file still requires format, decompressed
+size/path and application/DB checks. The plaintext limit does **not** bound a
+later gzip expansion or tar extraction. Never pipe GPG stdout into an importer.
+Cleanup is not guaranteed forensic erasure: tmpfs, host storage encryption and
+key-custody controls remain mandatory operational concerns.
+
+Test: `bash tests/backup-offsite-recover-file.sh`. Fixtures use disposable keys,
+including passphrase-protected keys and primary-plus-encryption-subkey cases.
+The TLS fixture recovers downloaded manifest/member ciphertext only in separate
+network-none containers, then checks exact bytes and rejects damaged ciphertext.

@@ -346,3 +346,231 @@ pushato; flag applicato dall'utente sulla VPS con riscontro documentato nel
 coordinamento. Non ripetere deploy/ricreazione per questa review.
 Approvazione tecnica non equivale a commit o attivazione live: lavoro resta
 non committato fino a richiesta utente; niente timer, Contabo o VPS modificati.
+
+## Contratto E1 - catalogo locale e runbook (2026-12-02)
+
+Prima del codice: nuovo catalog-state legge soltanto lo stato C1, riusando
+private-inputs.sh e lo stesso lock inode directory (condiviso per lettori,
+esclusivo gia usato da upload-set). Nessuna configurazione S3, chiave GPG,
+rete o decifratura necessaria. Non modifica lo stato e non avvia restore.
+Output TSV atomico: header, contesto, hash manifest plaintext/cifrato, numero
+archivi se ricevuta presente e stato prepared/historical_complete. Hash e
+ricevuta validati, limiti4096 contesti e64KiB per busta; niente output parziale
+se un contesto e corrotto. Staging .preparing.* non pubblicato resta escluso.
+
+historical_complete significa solo ricevuta locale coerente, NON presenza
+remota, origine autenticata, data certa o idoneita al restore. Rotazioni
+config producono righe distinte che possono condividere source_sha256.
+Nessuna data dedotta da mtime, nessuna cancellazione, ricerca checkout o
+comando SQL. Catalogo remoto senza stato locale resta fuori E1.
+Test: vuoto/preparato/completo, contesti ripetuti stesso set, metadati/busta/
+ricevuta corrotti, permessi, symlink, lock, staging e assenza output parziale.
+Runbook separa recupero su macchina fidata da upload senza chiave privata,
+richiede destinazione vuota, evidenze e approvazione prima di switch live.
+
+### Esito E1 (2026-12-02)
+
+Catalogo implementato con19 controlli offline PASS su host e19 PASS ripetuti
+in container UID1000, rete none, root readonly e tmpfs noexec. Dispatcher
+catalog-state verificato nella nuova immagine locale
+napay/backup-offsite:e1-test (sha256:5855edbbad729b1b540868115120c6430f857bbedc567b0cd94533a551b5ba45).
+Regressione uploader23 PASS, incluso catalogo di contesti reali C1 sintetici
+(completo e preparato dopo rotazione). TLS standard sulla nuova immagine14
+PASS. Bash, diff e indice SIP43 verificati; ShellCheck assente. I conteggi
+host/container sono ripetizioni, non scenari indipendenti.
+
+Runbook in RECUPERO.md collegato dal SIP principale e README; corrette note
+README obsolete che indicavano ancora manifest durevole/drill come mancanti.
+Nessuna modifica semantica a upload-set, cifratura o trasporto. C1/D1/D2
+committati su richiesta utente in daf38a3; delta E1 ancora non committato,
+richiesta review separata a CLA. Nessun push, integrazione main o modifica
+VPS/Contabo. Catalogo remoto/download produzione e job opt-in restano aperti.
+
+## Contratto E2 - download manifest cifrato per hash (2026-12-02)
+
+Prima del codice: fetch-manifest config-file SHA256 output-directory [CA],
+con --check offline. Solo oggetto `<sha256>-manifest.sha256.gpg` nel prefix
+configurato; non listing, selezione latest o download arbitrario. SHA da
+ricevuta/evidenza indipendente, non da oggetto remoto non fidato. Directory
+privata esterna repo, target inesistente anche come symlink; pubblicazione
+atomica senza sovrascrittura solo dopo hash, limite64KiB e controllo busta
+OpenPGP tramite upload --check. Non certifica integrita decifrata o origine.
+
+Estrarre parser config e costruzione client gia presenti in upload.sh in
+s3-client.sh, riusati senza allargare allowlist o cambiare opzioni upload.
+Rclone con ambiente pulito, HTTPS/CA verificata, timeout/retry finiti, cat
+limitato e budget trasferimento; stderr SDK mai rilanciato. Temp/output
+contengono solo cifrato; niente recovery key o decrypt. --check non crea
+staging o file. Errori lasciano destinazione finale assente, cleanup solo
+staging proprio. Test mock e TLS reale includono corruzione, duplicati,
+permessi/link, TLS/credenziali, offline e assenza plaintext/segreti.
+
+### Verifiche E2 e limiti
+
+Download mock14 PASS su host e14 PASS ripetuti in container UID1000,
+readonly/networknone; solo il client mock shell richiede tmpfs exec, non
+il runtime TLS che resta noexec. Trasporto esistente20 PASS, uploader23 PASS,
+catalogo19 PASS dopo l'estrazione parser. Prima prova del nuovo helper fermata
+da errore locale nella formattazione dell'estrazione: corretto prima di
+costruire l'immagine, poi tutte le suite citate rieseguite.
+
+TLS finale22 PASS: comprende14 scenari precedenti e8 aggiuntivi E2, fra cui
+preflight offline, scarico cifrato senza recovery key, rifiuto overwrite,
+certificato/hostname/credenziali errati, remoto alterato e manifest >64KiB
+anche con hash atteso corrispondente. Fallimenti senza pubblicazione o staging
+residuo; client SDK non riportato nei log. Immagine locale e2-test, non
+pubblicata. Log `/tmp/napay-e2-tls-final.log` e
+`/tmp/napay-e2-fetch-container.log`; regressioni drill separate sotto.
+
+E2 richiede hash noto: non e inventario remoto, scelta latest o recupero di
+archivi generici. Non monta chiave privata, non decifra o importa. Policy
+read-only Contabo e confinamento di rete/redirect ancora da validare: la sola
+allowlist endpoint del parser non dimostra egress confinato in produzione.
+Nessun servizio/rete reale modificato, push/commit/attivazione eseguiti.
+
+### Regressioni finali E2
+
+Drill MySQL30 PASS e Besu36 PASS sulla stessa immagine e2-test:
+sha256:6e42395a609dfca95523125fbbd5cb4c14b1aaef2b0d0627f1f8f8d018d051a5.
+Sono rispettivamente i precedenti22/28 controlli piu8 scenari TLS E2 comuni,
+non nuovi scenari DB/chain. Besu conferma ancora storico/TTS, avanzamento e
+nuova tx sintetica con stessa immagine e senza doppio validatore attivo.
+Log `/tmp/napay-e2-mysql.log` e `/tmp/napay-e2-besu.log`.
+Nessun container/volume etichettato dei drill residuo. Sintassi Bash, diff e
+indice43 SIP verdi; ShellCheck non disponibile. Main pulito e invariato.
+E1+E2 restano delta non committato dopo daf38a3, consegnato per review CLA;
+prossimi gate: recupero offline validato del manifest, download membri con
+limiti espliciti, inventario remoto e job opt-in. Non sono gia implementati.
+
+### Review indipendente E1+E2 (2026-12-02)
+
+CLA approva tutto il delta dopo daf38a3, inclusi file non tracciati, senza
+rilievi bloccanti. Confermati parser/client invariati nell'estrazione da
+upload, download solo per hash noto, limiti/hash/busta/pubblicazione no-replace,
+catalogo locale con lock condiviso e significato storico delle ricevute.
+Reviewer dichiara riesecuzione catalogo, fetch, trasporto, uploader, cifratura
+e TLS22, sintassi/diff corretti. MySQL/Besu non rieseguiti da CLA in questo
+giro: le regressioni30/36 sopra sono evidenza COD, non doppia esecuzione.
+
+Accettato limite ancora aperto: confinamento egress/redirect da applicare e
+collaudare prima di attivare il job produzione. Approvazione tecnica non
+attiva servizi e non autorizza da sola commit/push/merge. E1+E2 restano non
+committati; prossimo passo recovery offline verificata e scarico membri.
+
+## Contratto E3a - verifica offline manifest plaintext (2026-12-02)
+
+Prima del codice: verify-manifest file SHA256-plaintext-atteso. File privato
+canonico esterno al repo, snapshot temporaneo limitato64KiB, SHA da evidenza
+indipendente (source_sha256 della ricevuta), non dal solo file non fidato.
+Riusa grammatica seal-set/fixture:1-16 righe SHA hex64, due spazi, basename
+ASCII alfanumerico iniziale e suffisso.gpg, nessun duplicato. Ricostruzione
+canonica e confronto byte-per-byte respingono NUL/CRLF o newline mancante.
+Output TSV solo dopo verifica completa: hash, nome e object basename.
+Nessun file destinazione/stato, chiave privata, rete, GPG o import. Non verifica
+presenza remota, busta membri o firma del produttore; non decifra manifest.
+Test positivi/negativi e compatibilita manifest realmente prodotto da C1.
+
+### Esito E3a
+
+21 controlli offline PASS su host e21 ripetuti in container UID1000,
+readonly/noexec/networknone. Testano hash atteso,16/17 voci, duplicati,
+traversal/nomi non sicuri, NUL/CRLF/separatore/newline finale, dimensioni,
+permessi/symlink, nessun report parziale e sorgente invariato. Uploader24
+PASS include nuova compatibilita con manifest effettivamente sigillato C1.
+TLS23 PASS include validazione offline del manifest scaricato e decifrato,
+con source_sha256 dalla ricevuta locale. I22 scenari TLS precedenti ripetuti,
+non23 scenari nuovi. MySQL/Besu non rieseguiti per questo delta solo parser.
+
+Immagine locale napay/backup-offsite:e3a-test:
+sha256:f770b3c03ce8aa634ac28cf05c91fc94780560191f512a1f7f4feaae5f480582.
+Log /tmp/napay-e3a-{unit-final,container-final,upload,tls}.log.
+Bash/diff/indice43 SIP corretti; ShellCheck assente. Primo comando di modifica
+non eseguito per timeout della revisione automatica permessi; applicazione
+successiva in passaggi ridotti riuscita, senza indebolire i controlli.
+
+E3a pronto per review separata. Delta E1/E2/E3a non committato dopo daf38a3;
+nessun push/merge/main/VPS/Contabo modificato. E3a NON decifra e NON scarica
+archivi: recovery GPG guidata e download membri restano lavoro successivo.
+
+## Contratto E3b - scarico membro cifrato (2026-12-02)
+
+Prima del codice: fetch-member [--check] config manifest-plaintext
+SHA256-plaintext-atteso membro max-byte output-directory [CA]. Riusa E3a
+prima di qualsiasi rete, selezione da report validato senza rileggere input;
+no membro assente/percorso arbitrario. Limite byte positivo canonico esplicito,
+max100GiB, durata massima30m e timeout inattivita30s. Limiti scelti dall'operatore,
+non dimensioni provate del backup: C1 non registra dimensioni nel manifest.
+
+Estrarre trasferimento cifrato E2 in fetch-cipher.sh, mantenendo E2 a64KiB/1m;
+riusare limiti rclone, hash/busta, publish no-replace e cleanup. Output
+<hash>-<membro>, privato; nessun plaintext/keyring/decrypt/import. --check
+nessuna rete o modifica output. Nessuna resume automatica: errore conserva
+output preesistenti e rimuove solo staging proprio. Nessuna pulizia remota.
+Test selezione/hash/manifest/limiti/permessi, regressione E2 e TLS sintetico.
+
+### Esito E3b
+
+16 controlli PASS host e16 ripetuti in container UID1000 readonly/networknone;
+solo i mock shell usano tmpfs exec. E2 regressione14 PASS dopo estrazione
+helper; E3a21 PASS e uploader24 PASS. TLS28 PASS sulla nuova immagine:
+23 precedenti piu5 E3b (preflight, vero membro selezionato, overwrite,
+assente e limite byte insufficiente). Runtime TLS conserva tmpfs noexec.
+Nessun dump originale/private key montato nel processo fetch-member, solo
+config, manifest di metadati, CA e output cifrato. GPG resta solo controllo
+struttura busta via preflight esistente, non decifratura.
+
+Log /tmp/napay-e3b-{unit,container,e2-final,e3a-final,upload,tls}.log.
+Bash/diff/indice43 SIP corretti; ShellCheck assente. DB/Besu non rieseguiti
+per questo delta: validazione scarico cifrato, non modifica a import/recovery.
+Readme/runbook aggiornati. E3a ed E3b richiedono review separata da E1/E2;
+tutto il delta dopo daf38a3 resta non committato. Nessun main/push/VPS/Contabo
+modificato. Recovery GPG guidata, job opt-in e gate live ancora da implementare.
+
+## Contratto E3c - decifratura offline limitata (2026-12-02)
+
+Prima del codice: recover-file private-key full-primary-fingerprint ciphertext
+SHA256-ciphertext max-plaintext-bytes output-directory output-name [passphrase-file].
+File chiave/cifrato/passphrase privati, canonici e fuori repo, output privato.
+Una sola chiave primaria segreta (max16MiB), impronta completa indipendente.
+Passphrase prima riga del file opzionale privato (max4KiB), FD riaperto per
+operazione; senza file solo chiavi non protette, mai prompt/fallback interattivo.
+Nessun segreto in argv/env/log. Runtime esclusivamente network none; keyring
+fresco temporaneo, no config utente, dirmngr/autoretrieve/import online spenti.
+
+Hash ciphertext prima e dopo recovery, limite plaintext esplicito1..100GiB
+via max-output GPG, timeout30m. Richiedere exit0, singola decryption completa,
+DECRYPTION_KEY pinned e DECRYPTION_INFO con MDC/AEAD. Output non vuoto entro
+limite, publish atomico no-overwrite solo dopo tutti i gate. Errori eliminano
+staging plaintext e keyring propri, senza toccare sorgenti. Nessuna garanzia
+di cancellazione forense: recovery su macchina fidata e storage/tmpfs adeguati.
+
+Il tool certifica decifratura/integrita GPG, non gzip/tar/SQL o provenienza.
+Manifest passa poi E3a con hash plaintext indipendente; archivi passano gate
+formato/DB/Besu, mai streaming GPG verso importer. Test chiave pubblica/wrong
+key/passphrase, integrita, limiti, atomicita, keyring/agent cleanup e GPG2.4.
+
+### Esito E3c
+
+24 controlli offline PASS su host GPG2.2.27;25 PASS in container UID1000,
+readonly/noexec/networknone con GPG2.4.9 (caso AEAD aggiuntivo). Verificati
+byte gzip originali, protetta/non protetta, passphrase errata/mancante,
+subkey pinned al primary, keyring ambientale non usato, bundle/public key
+rifiutati, fingerprint/hash errati, cifrato troncato con hash noto, limiti
+canonici e di espansione OpenPGP, permessi/link/output e cleanup.
+
+TLS31 PASS:28 precedenti piu3 E3c (recovery manifest+E3a da ricevuta,
+recovery membro gzip byte-identico, rifiuto cifrato danneggiato). Chiave
+privata montata SOLO nei container recovery network none, mai client S3.
+Nessun importer o estrazione archivio eseguito. DB/Besu non rieseguiti per
+questo delta: confronto byte-per-byte, non prova dei gate applicativi reali.
+
+Immagine locale napay/backup-offsite:e3c-test:
+sha256:a688d8c19d2486b6d4d6bab6fe010b184acd9dfe36c8ee3d32e4c91bcf0366c6.
+Log /tmp/napay-e3c-unit-final.log, /tmp/napay-e3c-container-confirmed.log,
+/tmp/napay-e3c-tls.log. Bash/diff/indice43 SIP corretti; ShellCheck assente.
+README/runbook aggiornati. Cleanup non equivale a cancellazione forense;
+limite GPG non limita l'espansione futura di gzip/tar, da controllare a parte.
+
+E3a/E3b/E3c pronti per review, delta ancora non committato dopo daf38a3.
+Main/VPS/Contabo invariati, nessun job/timer/push. Successivi gate: formato e
+restore operativi autorizzati, job opt-in, policy/provider/egress e attivazione.

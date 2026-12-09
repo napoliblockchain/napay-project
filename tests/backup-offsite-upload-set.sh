@@ -141,4 +141,11 @@ pass 'queue lock is released after failures and successful runs'
 bash "$root/docker/backup-offsite/seal-set.sh" --verify "$set_dir" >/dev/null
 [[ -z $(find "$work/state" -maxdepth 1 -name '.preparing.*' -print -quit) ]] || fail 'staging directory leaked'
 pass 'all original backups and sealed files retained; own staging cleaned'
+bash "$root/docker/backup-offsite/catalog-state.sh" "$work/state" > "$work/catalog"
+[[ $(wc -l < "$work/catalog") == 3 ]] || fail 'catalog lost a real C1 context'
+grep -q 'historical_complete$' "$work/catalog" && grep -q 'prepared$' "$work/catalog" || fail 'catalog misclassified real C1 state'
+pass 'offline catalog accepts real completed and rotated prepared C1 contexts'
+bash "$root/docker/backup-offsite/verify-manifest.sh" "$set_dir/manifest.sha256" "$(sha256sum "$set_dir/manifest.sha256" | cut -d" " -f1)" > "$work/member-report"
+[[ $(wc -l < "$work/member-report") == 3 ]] || fail 'manifest validator lost C1 members'
+pass 'offline validator accepts the actual sealed C1 manifest'
 printf 'PASS %s complete-set upload checks\n' "$checks"

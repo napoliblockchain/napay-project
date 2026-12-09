@@ -68,3 +68,10 @@ Evidenze, SHA dei repository, limiti e integrazioni ancora mancanti:
 [AUDIT-DEVELOP-2026-11-26.md](AUDIT-DEVELOP-2026-11-26.md).
 Le note di esecuzione precedenti restano storiche; questo stato non attesta
 un nuovo collaudo funzionale o un rilascio sulle VPS.
+
+## Recupero e catalogo locale E1
+
+Contratto/esiti in [IMPLEMENTAZIONE](SIP-038/IMPLEMENTAZIONE.md), procedura e
+limiti operativi in [RECUPERO](SIP-038/RECUPERO.md). Catalogo locale offline
+non equivale a inventario remoto o disponibilita attuale; nessuna attivazione
+live autorizzata dal completamento dei drill sintetici.

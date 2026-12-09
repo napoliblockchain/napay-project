@@ -147,6 +147,51 @@ manifest_hash=$(sha256sum "$context/manifest.sha256.gpg" | cut -d' ' -f1)
 manifest_object="vps-a/napay/$manifest_hash-manifest.sha256.gpg"
 cmp "$context/manifest.sha256.gpg" "$work/storage/napay-test/$manifest_object"
 pass 'real TLS S3 holds every sealed member and encrypted manifest before local receipt'
+# E2: production ciphertext-only fetch command, without a recovery key mount.
+mkdir "$work/fetch" "$work/fetch-failed"
+fetch_manifest() {
+    local network_option=$1 config_file=$2 destination_dir=$3; shift 3
+    docker run "${runtime[@]}" --network "$network_option" \
+        -v "$config_file:/inputs/config.env:ro" -v "$work/ca.crt:/inputs/ca.crt:ro" \
+        -v "$destination_dir:/download" "$image" fetch-manifest "$@"
+}
+fetch_manifest none "$work/config.env" "$work/fetch" --check \
+    /inputs/config.env "$manifest_hash" /download /inputs/ca.crt >/dev/null
+[[ -z $(ls -A "$work/fetch") ]] || fail 'manifest preflight mutated destination'
+pass 'manifest-fetch preflight validates with network disabled and no output mutation'
+fetch_manifest "$network" "$work/config.env" "$work/fetch" \
+    /inputs/config.env "$manifest_hash" /download /inputs/ca.crt >/dev/null
+fetched="$work/fetch/$manifest_hash-manifest.sha256.gpg"
+cmp "$fetched" "$context/manifest.sha256.gpg"
+[[ $(stat -c '%a' "$fetched") == 600 ]] || fail 'fetched manifest permissions'
+pass 'manifest-fetch retrieves exact private ciphertext over verified TLS without a recovery key'
+if fetch_manifest "$network" "$work/config.env" "$work/fetch" \
+    /inputs/config.env "$manifest_hash" /download /inputs/ca.crt > "$work/rejected.log" 2>&1; then fail 'manifest overwrite accepted'; fi
+cmp "$fetched" "$context/manifest.sha256.gpg"
+pass 'manifest-fetch refuses an existing destination without changing it'
+if fetch_manifest "$network" "$work/config.env" "$work/fetch-failed" \
+    /inputs/config.env "$manifest_hash" /download > "$work/rejected.log" 2>&1; then fail 'manifest untrusted TLS accepted'; fi
+pass 'manifest-fetch refuses an untrusted TLS certificate'
+if fetch_manifest "$network" "$work/wrong.env" "$work/fetch-failed" \
+    /inputs/config.env "$manifest_hash" /download /inputs/ca.crt > "$work/rejected.log" 2>&1; then fail 'manifest wrong TLS hostname accepted'; fi
+pass 'manifest-fetch refuses TLS hostname mismatch'
+if fetch_manifest "$network" "$work/denied.env" "$work/fetch-failed" \
+    /inputs/config.env "$manifest_hash" /download /inputs/ca.crt > "$work/rejected.log" 2>&1; then fail 'manifest invalid credentials accepted'; fi
+pass 'manifest-fetch refuses invalid S3 credentials'
+printf 'tampered manifest bytes\n' > "$work/storage/napay-test/$manifest_object"
+if fetch_manifest "$network" "$work/config.env" "$work/fetch-failed" \
+    /inputs/config.env "$manifest_hash" /download /inputs/ca.crt > "$work/rejected.log" 2>&1; then fail 'manifest wrong SHA accepted'; fi
+cp "$context/manifest.sha256.gpg" "$work/storage/napay-test/$manifest_object"
+[[ -z $(ls -A "$work/fetch-failed") ]] || fail 'failed download published ciphertext or leaked staging'
+! grep -q 'fixture-secret-key\|signed-url' "$work/rejected.log" || fail 'manifest SDK detail leaked'
+pass 'manifest-fetch refuses tampered remote bytes and leaves no failed-output staging'
+head -c 65537 /dev/zero > "$work/oversized-manifest"
+oversized_hash=$(sha256sum "$work/oversized-manifest" | cut -d' ' -f1)
+cp "$work/oversized-manifest" "$work/storage/napay-test/vps-a/napay/$oversized_hash-manifest.sha256.gpg"
+if fetch_manifest "$network" "$work/config.env" "$work/fetch-failed" \
+    /inputs/config.env "$oversized_hash" /download /inputs/ca.crt > "$work/rejected.log" 2>&1; then fail 'oversized manifest accepted'; fi
+[[ -z $(ls -A "$work/fetch-failed") ]] || fail 'oversized download published or leaked staging'
+pass 'manifest-fetch refuses an oversized object even when its expected hash matches'
 docker run "${runtime[@]}" --network "$network" -v "$work/restore.conf:/inputs/restore.conf:ro" \
     -v "$work/ca.crt:/inputs/ca.crt:ro" -v "$work/download:/download" --entrypoint rclone "$image" \
     copyto "offsite:napay-test/$manifest_object" /download/manifest.gpg --config /inputs/restore.conf \
@@ -154,6 +199,70 @@ docker run "${runtime[@]}" --network "$network" -v "$work/restore.conf:/inputs/r
 "${gpg_cmd[@]}" --decrypt "$work/download/manifest.gpg" > "$work/download/manifest.sha256" 2>/dev/null
 cmp "$sealed/manifest.sha256" "$work/download/manifest.sha256"
 pass 'downloaded encrypted manifest decrypts to the exact original set index'
+source_manifest_hash=$(sed -n 's/^source_sha256=//p' "$context/complete.receipt")
+docker run "${runtime[@]}" --network none \
+    -v "$work/download/manifest.sha256:/inputs/manifest.sha256:ro" "$image" \
+    verify-manifest /inputs/manifest.sha256 "$source_manifest_hash" > "$work/verified-member-report"
+[[ $(wc -l < "$work/verified-member-report") == $(( $(wc -l < "$sealed/manifest.sha256") + 1 )) ]] || fail 'downloaded manifest member report'
+pass 'offline manifest validator checks the recovered TLS set index against receipt evidence'
+# E3b: fetch one selected ciphertext, never plaintext or an archive import.
+mkdir "$work/member-fetch" "$work/member-failed"
+fetch_member_fixture() {
+    local network_option=$1 selected=$2 limit=$3 destination_dir=$4; shift 4
+    docker run "${runtime[@]}" --network "$network_option" \
+        -v "$work/config.env:/inputs/config.env:ro" -v "$work/ca.crt:/inputs/ca.crt:ro" \
+        -v "$work/download/manifest.sha256:/inputs/manifest.sha256:ro" \
+        -v "$destination_dir:/download" "$image" fetch-member "$@" /inputs/config.env \
+        /inputs/manifest.sha256 "$source_manifest_hash" "$selected" "$limit" /download /inputs/ca.crt
+}
+fetch_member_fixture none data.sql.gz.gpg 1048576 "$work/member-fetch" --check >/dev/null
+[[ -z $(ls -A "$work/member-fetch") ]] || fail 'member preflight mutated destination'
+pass 'member-fetch preflight verifies selected member with network disabled and no output mutation'
+fetch_member_fixture "$network" data.sql.gz.gpg 1048576 "$work/member-fetch" >/dev/null
+member_hash=$(awk '$2=="data.sql.gz.gpg" {print $1}' "$sealed/manifest.sha256")
+fetched_member="$work/member-fetch/$member_hash-data.sql.gz.gpg"
+cmp "$fetched_member" "$sealed/data.sql.gz.gpg"
+[[ $(stat -c '%a' "$fetched_member") == 600 ]] || fail 'fetched member permissions'
+pass 'member-fetch recovers exact selected C1 ciphertext over TLS with no recovery key or source dump'
+if fetch_member_fixture "$network" data.sql.gz.gpg 1048576 "$work/member-fetch" > "$work/rejected.log" 2>&1; then fail 'member overwrite accepted'; fi
+cmp "$fetched_member" "$sealed/data.sql.gz.gpg"
+pass 'member-fetch refuses existing output without changing it'
+if fetch_member_fixture none absent.gpg 1048576 "$work/member-failed" > "$work/rejected.log" 2>&1; then fail 'absent member accepted'; fi
+[[ -z $(ls -A "$work/member-failed") ]] || fail 'absent member changed output'
+pass 'member-fetch refuses an unlisted member while networking is disabled'
+if fetch_member_fixture "$network" data.sql.gz.gpg 1 "$work/member-failed" > "$work/rejected.log" 2>&1; then fail 'member byte limit bypassed'; fi
+[[ -z $(ls -A "$work/member-failed") ]] || fail 'bounded member failure published output or leaked staging'
+pass 'member-fetch enforces an explicit byte ceiling against real TLS S3 without publishing partial output'
+# E3c: the recovery key is mounted only in separate network-none containers.
+"${gpg_cmd[@]}" --export-secret-keys "$fingerprint" > "$work/recovery-private.gpg"
+mkdir "$work/offline-recovered"
+docker run "${runtime[@]}" --network none \
+    -v "$work/recovery-private.gpg:/inputs/private.gpg:ro" \
+    -v "$work/fetch/$manifest_hash-manifest.sha256.gpg:/inputs/manifest.gpg:ro" \
+    -v "$work/offline-recovered:/recovered" "$image" recover-file /inputs/private.gpg \
+    "$fingerprint" /inputs/manifest.gpg "$manifest_hash" 65536 /recovered manifest.sha256 >/dev/null
+cmp "$work/offline-recovered/manifest.sha256" "$sealed/manifest.sha256"
+docker run "${runtime[@]}" --network none \
+    -v "$work/offline-recovered/manifest.sha256:/inputs/manifest.sha256:ro" "$image" \
+    verify-manifest /inputs/manifest.sha256 "$source_manifest_hash" > "$work/offline-verified-report"
+pass 'recover-file decrypts downloaded manifest offline and its plaintext matches independent receipt evidence'
+docker run "${runtime[@]}" --network none \
+    -v "$work/recovery-private.gpg:/inputs/private.gpg:ro" -v "$fetched_member:/inputs/member.gpg:ro" \
+    -v "$work/offline-recovered:/recovered" "$image" recover-file /inputs/private.gpg \
+    "$fingerprint" /inputs/member.gpg "$member_hash" 1048576 /recovered data.sql.gz >/dev/null
+cmp "$work/offline-recovered/data.sql.gz" "$work/data.sql.gz"
+gzip -t "$work/offline-recovered/data.sql.gz"
+pass 'recover-file decrypts selected TLS ciphertext to exact original gzip bytes without an importer'
+member_size=$(stat -c '%s' "$fetched_member")
+head -c $((member_size - 12)) "$fetched_member" > "$work/damaged-recovery.gpg"
+damaged_hash=$(sha256sum "$work/damaged-recovery.gpg" | cut -d' ' -f1)
+if docker run "${runtime[@]}" --network none \
+    -v "$work/recovery-private.gpg:/inputs/private.gpg:ro" -v "$work/damaged-recovery.gpg:/inputs/member.gpg:ro" \
+    -v "$work/offline-recovered:/recovered" "$image" recover-file /inputs/private.gpg \
+    "$fingerprint" /inputs/member.gpg "$damaged_hash" 1048576 /recovered damaged.sql.gz > "$work/rejected.log" 2>&1; then fail 'corrupt recovery accepted'; fi
+[[ ! -e $work/offline-recovered/damaged.sql.gz \
+    && -z $(find "$work/offline-recovered" -maxdepth 1 -name '.recover.*' -print -quit) ]] || fail 'corrupt recovery plaintext leaked'
+pass 'recover-file refuses damaged ciphertext even with matching input hash and cleans unpublished plaintext'
 if [[ $mysql_restore == 1 ]]; then mysql_restore_verify; fi
 if [[ $besu_restore == 1 ]]; then besu_restore_verify; fi
 cp "$context/complete.receipt" "$work/receipt-before-retry"
