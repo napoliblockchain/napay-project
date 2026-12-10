@@ -24,6 +24,7 @@ criteri di accettazione e lavoro lato BlockCert sono lì. Questa scheda descrive
 ## Proposta
 
 Una pagina "Certifica un documento" nel wallet:
+
 1. l'utente sceglie il file; l'impronta si calcola nel browser e il file non lascia il dispositivo;
 2. inserisce il titolo, controlla titolo e impronta e conferma con il PIN;
 3. il wallet firma e invia la certificazione e la registra in BlockCert, sull'account del suo indirizzo;
@@ -34,6 +35,7 @@ dal browser sarebbero tra siti diversi: il cookie di sessione di BlockCert non v
 Content-Security-Policy del wallet le blocca. Il browser fa solo ciò che richiede la chiave.
 
 **Flusso.**
+
 - Accesso a BlockCert: il server chiede il messaggio di accesso (Sign-In with Ethereum). Il browser lo firma
   solo se riguarda il dominio BlockCert configurato, l'indirizzo dell'utente e la chain 2118, con scadenza
   vicina. La sessione BlockCert resta sul server, legata all'utente del wallet; non arriva mai al browser.
@@ -117,7 +119,7 @@ Si parte dal passo B1 (BlockCert).
 ### Passo B1 - 2026-12-10
 
 In `blockcert-worker` (SIP-015, PR #1 unita): credenziale del wallet `NAPAY_WALLET_SERVICE_TOKEN`, limite degli
-accessi per indirizzo. Rilascio in produzione da fare (segreto e deploy del Worker).
+accessi per indirizzo. In produzione dal 2026-12-10 (segreto caricato, Worker versione 487fd0eb): credenziale del wallet accettata, credenziale errata rifiutata, accesso con MetaMask invariato.
 
 ### Passo W1 - 2026-12-10
 
@@ -132,6 +134,29 @@ accessi per indirizzo. Rilascio in produzione da fare (segreto e deploy del Work
   `deploy-wallet.sh --check` rifiuta configurazioni a metà.
 - Test: `tests/security/blockcert.php` (50, BlockCert finto), `wallet-keys.cjs` (48),
   `tests/deploy-wallet-blockcert.sh` (12); suite offline del wallet verde.
+- Uniti: `poawallet` PR #65 in `develop` (non in `main` fino a W3), `napay-project` PR #13 e #14.
+
+### Passo W2 - 2026-12-10
+
+- `poawallet`, branch `feat/sip047-w2-certify`:
+  - pagina "Certifica un documento" (voce nel menu "Altro" solo con BlockCert configurato): il file resta sul
+    dispositivo, il browser calcola l'impronta SHA-256; titolo salvato in BlockCert, non sulla chain; link alle
+    certificazioni su BlockCert. Script nel bundle `web/bundles/certify`, opzioni in un attributo della pagina,
+    nessun codice inline;
+  - `certify/request`: richiesta in BlockCert (tipo "Generic"), transazione `certify` di BlockCert controllata
+    tutta sul server (mittente = indirizzo registrato, destinatario = registro configurato nel wallet, valore
+    zero, dati = `certify` dell'impronta, chain), gas stimato dal nodo più un margine, con un tetto. Sessione
+    BlockCert assente o scaduta: il browser accede (W1) e riprova. Documento già sulla chain: BlockCert lo
+    collega, niente da firmare;
+  - nel browser `WalletKeys.checkCertify` (stessi controlli, impronta calcolata dal file) prima della firma;
+  - `certify/submit`: solo la firma; transazione ricomposta, firmatario verificato con ecrecover, invio, hash
+    registrato in BlockCert. Se BlockCert non risponde l'hash resta nel wallet per il nuovo tentativo (W3);
+  - una sola operazione firmata alla volta per utente (decisione 4): invii e certificazioni condividono lo
+    stesso posto; una nuova preparazione fa decadere quella precedente;
+  - tabella `certification` (migrazione nuova): solo stato di lavoro, nessun dato da importare dalla v1.
+- Test: `tests/security/blockcert.php` (106, BlockCert e chain finti), `wallet-keys.cjs` (58), suite chain
+  usa-e-getta con una `certify` vera firmata, verificata, minata e registrata (`erc20-integration` 70,
+  `ui/layout` 117 con controlli CSP della pagina); suite offline verde.
 
 ## Verifica repository
 
