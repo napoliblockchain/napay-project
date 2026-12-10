@@ -132,6 +132,29 @@ accessi per indirizzo. Rilascio in produzione da fare (segreto e deploy del Work
   `deploy-wallet.sh --check` rifiuta configurazioni a metà.
 - Test: `tests/security/blockcert.php` (50, BlockCert finto), `wallet-keys.cjs` (48),
   `tests/deploy-wallet-blockcert.sh` (12); suite offline del wallet verde.
+- Uniti: `poawallet` PR #65 in `develop` (non in `main` fino a W3), `napay-project` PR #13 e #14.
+
+### Passo W2 - 2026-12-10
+
+- `poawallet`, branch `feat/sip047-w2-certify`:
+  - pagina "Certifica un documento" (voce nel menu "Altro" solo con BlockCert configurato): il file resta sul
+    dispositivo, il browser calcola l'impronta SHA-256; titolo salvato in BlockCert, non sulla chain; link alle
+    certificazioni su BlockCert. Script nel bundle `web/bundles/certify`, opzioni in un attributo della pagina,
+    nessun codice inline;
+  - `certify/request`: richiesta in BlockCert (tipo "Generic"), transazione `certify` di BlockCert controllata
+    tutta sul server (mittente = indirizzo registrato, destinatario = registro configurato nel wallet, valore
+    zero, dati = `certify` dell'impronta, chain), gas stimato dal nodo più un margine, con un tetto. Sessione
+    BlockCert assente o scaduta: il browser accede (W1) e riprova. Documento già sulla chain: BlockCert lo
+    collega, niente da firmare;
+  - nel browser `WalletKeys.checkCertify` (stessi controlli, impronta calcolata dal file) prima della firma;
+  - `certify/submit`: solo la firma; transazione ricomposta, firmatario verificato con ecrecover, invio, hash
+    registrato in BlockCert. Se BlockCert non risponde l'hash resta nel wallet per il nuovo tentativo (W3);
+  - una sola operazione firmata alla volta per utente (decisione 4): invii e certificazioni condividono lo
+    stesso posto; una nuova preparazione fa decadere quella precedente;
+  - tabella `certification` (migrazione nuova): solo stato di lavoro, nessun dato da importare dalla v1.
+- Test: `tests/security/blockcert.php` (106, BlockCert e chain finti), `wallet-keys.cjs` (58), suite chain
+  usa-e-getta con una `certify` vera firmata, verificata, minata e registrata (`erc20-integration` 70,
+  `ui/layout` 117 con controlli CSP della pagina); suite offline verde.
 
 ## Verifica repository
 
