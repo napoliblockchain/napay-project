@@ -47,7 +47,13 @@ l'id cresce a ogni iscrizione.
 confermata. Gli account non confermati restano visibili solo in Users.
 
 **Pagina Users (decisione 4).** Ordinamento per iscrizione nei due sensi (id), con i più recenti come
-scelta rapida; colonna o indicazione "email confermata".
+scelta rapida; colonna e filtro "email confermata".
+
+**Eliminazione da Users (richiesta utente 2026-12-10).** Oggi un account si elimina solo dalla pagina del socio
+in "Association members": con la decisione 3 i non confermati non sarebbero più eliminabili. In Users, per
+gli account con email non confermata, pulsante "Elimina" (POST con CSRF, conferma con il dialogo dell'app)
+con le stesse regole e la stessa procedura dell'eliminazione del socio: stessa cascata, bloccata con
+pagamenti di quote, merchant, operatore POS, profilo diverso da User o il proprio account.
 
 ## Criteri di accettazione
 
@@ -56,13 +62,15 @@ scelta rapida; colonna o indicazione "email confermata".
 - Iscrizione normale di una persona: invariata.
 - Reinvio dell'attivazione oltre il limite: nessuna mail, stessa risposta.
 - "Association members": nessun utente con email non confermata, conteggi ed export compresi.
-- Users: ordinamento per più recenti e più vecchi.
+- Users: ordinamento per più recenti e più vecchi, filtro sull'email confermata.
+- Users: un account non confermato si elimina dalla sua pagina; un account confermato, protetto o con
+  pagamenti, merchant o POS no (nessun pulsante, e rifiuto anche se la richiesta arriva lo stesso).
 - Test automatici per ogni punto; suite esistenti verdi.
 
 ## Impatto
 
-- `napay`: registrazione (`SiteController`, modulo e vista), reinvio attivazione, ricerca soci, ricerca e
-  vista Users, traduzioni.
+- `napay`: registrazione (`SiteController`, modulo e vista), reinvio attivazione, ricerca soci, ricerca,
+  vista ed eliminazione in Users (stessa regola di `MemberDeletion`), traduzioni.
 - Nessuna migrazione dei dati v1; nessun cambiamento per gli utenti già confermati.
 
 ## Note implementative
@@ -70,8 +78,7 @@ scelta rapida; colonna o indicazione "email confermata".
 - Pulizia (decisione 1): l'eliminazione dalla pagina del socio cancella l'account e, a cascata, profilo di
   socio, consensi, accessi e promemoria; lo storico dei consensi resta senza riferimento all'utente. È
   bloccata se l'utente ha pagamenti di quote, è merchant o operatore POS, o non ha il profilo User: per i
-  bot non succede. Con il punto 3 i non confermati spariscono dall'elenco soci: per la pulizia vanno
-  cercati prima del rilascio, o da Users.
+  bot non succede. Dopo il rilascio i non confermati si eliminano da Users.
 - Le mail già partite verso indirizzi di terzi: controllare nel pannello Brevo rimbalzi e segnalazioni.
 
 ## Verifica repository
