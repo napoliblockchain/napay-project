@@ -1,0 +1,79 @@
+# SIP-048 - Registrazioni dei bot, soci solo confermati, utenti più recenti
+
+- Stato: OPEN
+- Area: Account / Associazione
+- Repo: `napay`
+- Branch target: `feat/sip048-*` da `main` di `napoliblockchain/napay`
+- Segnalato: 2026-12-10
+
+## Contesto
+
+Dopo il passaggio alla v2 (2026-11-24) sono comparsi utenti con nome e cognome di lettere casuali e indirizzi
+di terzi (molti Gmail pieni di punti, il trucco dei bot per far sembrare nuova la stessa casella). Conteggio
+in produzione del 2026-12-10, solo numeri:
+
+- 67 utenti con email confermata (id 1-74): nessun nome casuale;
+- 31 utenti mai confermati (id 75-105, registrati sulla v2): tutti con nome casuale, 16 con Gmail con i punti.
+
+La registrazione non ha difese contro i bot. Ogni iscrizione manda la mail di attivazione: con Brevo attivo
+dal 2026-11-25 sera quelle mail arrivano davvero a indirizzi di terzi, con rischio per la reputazione del
+mittente. Gli account mai confermati compaiono anche in "Association members" come soci. La pagina Users
+ordina per cognome: non si vedono gli ultimi iscritti. La tabella `users` non ha la data di registrazione;
+l'id cresce a ogni iscrizione.
+
+## Decisioni utente - 2026-12-10
+
+1. Pulizia dei 31 account a mano, uno alla volta, dall'utente (pagina del socio, "Elimina").
+2. Registrazione: campo nascosto anti-bot, tempo minimo di compilazione, limite sulle mail di attivazione.
+   Nessun limite per IP.
+3. Elenco soci: solo utenti con l'email confermata.
+4. Pagina Users: ordinamento per iscrizione, più recenti e più vecchi.
+5. Nessuna cancellazione automatica degli account mai confermati.
+
+## Proposta
+
+**Registrazione (decisione 2).**
+
+- Campo nascosto nel modulo: invisibile alle persone (anche ai lettori di schermo), i bot lo compilano. Se
+  compilato, nessun account e nessuna mail; la risposta è la stessa di una registrazione riuscita, così il
+  bot non impara nulla.
+- Tempo minimo: il modulo porta l'ora in cui è stato mostrato, firmata dal server. Se arriva prima di
+  qualche secondo, o con l'ora alterata o troppo vecchia, nessun account e stessa risposta.
+- Mail di attivazione: limite per account sul reinvio (per esempio una ogni 10 minuti e poche al giorno),
+  conteggio sul server. Oltre il limite, stessa risposta generica di oggi, nessuna mail.
+- Ogni rifiuto finisce nel registro attività, senza dati personali (solo il motivo).
+
+**Elenco soci (decisione 3).** In "Association members" e nei suoi conteggi ed export solo utenti con l'email
+confermata. Gli account non confermati restano visibili solo in Users.
+
+**Pagina Users (decisione 4).** Ordinamento per iscrizione nei due sensi (id), con i più recenti come
+scelta rapida; colonna o indicazione "email confermata".
+
+## Criteri di accettazione
+
+- Modulo con il campo nascosto compilato: nessun utente, nessuna mail, stessa pagina di conferma.
+- Modulo inviato troppo presto o con l'ora alterata: nessun utente, nessuna mail, stessa pagina di conferma.
+- Iscrizione normale di una persona: invariata.
+- Reinvio dell'attivazione oltre il limite: nessuna mail, stessa risposta.
+- "Association members": nessun utente con email non confermata, conteggi ed export compresi.
+- Users: ordinamento per più recenti e più vecchi.
+- Test automatici per ogni punto; suite esistenti verdi.
+
+## Impatto
+
+- `napay`: registrazione (`SiteController`, modulo e vista), reinvio attivazione, ricerca soci, ricerca e
+  vista Users, traduzioni.
+- Nessuna migrazione dei dati v1; nessun cambiamento per gli utenti già confermati.
+
+## Note implementative
+
+- Pulizia (decisione 1): l'eliminazione dalla pagina del socio cancella l'account e, a cascata, profilo di
+  socio, consensi, accessi e promemoria; lo storico dei consensi resta senza riferimento all'utente. È
+  bloccata se l'utente ha pagamenti di quote, è merchant o operatore POS, o non ha il profilo User: per i
+  bot non succede. Con il punto 3 i non confermati spariscono dall'elenco soci: per la pulizia vanno
+  cercati prima del rilascio, o da Users.
+- Le mail già partite verso indirizzi di terzi: controllare nel pannello Brevo rimbalzi e segnalazioni.
+
+## Verifica repository
+
+- Da compilare a lavoro concluso.
