@@ -158,6 +158,17 @@ accessi per indirizzo. In produzione dal 2026-12-10 (segreto caricato, Worker ve
   usa-e-getta con una `certify` vera firmata, verificata, minata e registrata (`erc20-integration` 70,
   `ui/layout` 117 con controlli CSP della pagina); suite offline verde.
 
+### Passo W3 - 2026-12-10
+
+- `poawallet`, branch `feat/sip047-w3-status` (sopra W2): scheda "Ultima certificazione" nella pagina (titolo,
+  data, impronta, transazione, stato nel wallet, link alla verifica pubblica su BlockCert); `certify/retry`
+  registra di nuovo in BlockCert l'hash già inviato quando BlockCert non rispondeva; `certify/check` legge lo
+  stato della richiesta (in attesa della transazione, in attesa di conferma, certificato, non riuscita). Solo
+  sull'ultima certificazione dell'utente, POST con CSRF; il PIN serve solo se BlockCert chiede un nuovo accesso.
+- Test: `tests/security/blockcert.php` 130, `ui/layout` 124 (scheda, pulsanti, link di verifica, CSP); suite
+  offline e chain verdi.
+- Prima di `main`: prova completa nel browser con BlockCert vero, poi variabili `WALLET_BLOCKCERT_*` su VPS A.
+
 ## Verifica repository
 
 - Da compilare a lavoro concluso.
