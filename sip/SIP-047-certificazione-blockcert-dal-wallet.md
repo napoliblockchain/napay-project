@@ -1,6 +1,6 @@
 # SIP-047 - Certificare un documento con BlockCert da Napay Wallet
 
-- Stato: OPEN
+- Stato: IN_PROGRESS
 - Area: Wallet / Certificazione
 - Repo: `poawallet` (lavoro principale), `blockcert-worker` (passo B1)
 - Branch target: `feat/sip047-*` da `main` di `napoliblockchain/poawallet`
@@ -67,7 +67,7 @@ Content-Security-Policy del wallet le blocca. Il browser fa solo ciò che richie
   richiesta, preparazione e invio della transazione, stato; estensione della libreria di firma del browser
   (messaggio di accesso e controllo di `certify`); tabella delle certificazioni dell'utente (migration);
   configurazione; traduzioni it-IT; test.
-- **blockcert-worker:** passo B1 della SIP-015 (servizio fidato con limite per indirizzo; tipi documento).
+- **blockcert-worker:** passo B1 della SIP-015 (servizio fidato con limite per indirizzo).
 - **napay-project:** variabili del wallet nel compose e in `deploy-wallet.sh` (controllo dei valori).
 - **Contratto e chain:** nessuna modifica.
 - **Dati v1:** nessuno da importare, la v1 non aveva certificazioni.
@@ -81,8 +81,8 @@ Content-Security-Policy del wallet le blocca. Il browser fa solo ciò che richie
   certificazioni. Proposta: una sola operazione firmata alla volta per utente, finché non è inviata o
   scaduta (5 minuti).
 - **Gas:** stima con il nodo; sulla rete zerogas il gas si ricarica come per gli invii.
-- **Tabella delle certificazioni:** utente, id della richiesta BlockCert, titolo, impronta, hash della
-  transazione, stato, date. Il titolo può contenere dati personali: vale la conservazione della SIP-039.
+- **Tabella delle certificazioni (solo per lavorare, decisione 3):** utente, id della richiesta BlockCert,
+  titolo, impronta, hash della transazione, stato, date. Il titolo può contenere dati personali: vale la conservazione della SIP-039.
 - **Limite di accessi di BlockCert:** 20 accessi al minuto per IP. Tutte le chiamate del wallet escono
   dallo stesso IP: senza il passo B1 i soci condividerebbero il limite.
 - **Content-Security-Policy:** nessuna eccezione nuova. L'impronta si calcola con le funzioni crittografiche
@@ -94,22 +94,25 @@ Content-Security-Policy del wallet le blocca. Il browser fa solo ciò che richie
 
 | Passo | Repo | Cosa |
 | --- | --- | --- |
-| B1 | blockcert-worker | Servizio fidato: credenziale del wallet, limite per indirizzo, tipi documento in JSON se deciso |
+| B1 | blockcert-worker | Servizio fidato: credenziale del wallet, limite per indirizzo |
 | W1 | poawallet | Configurazione, client BlockCert sul server, accesso con messaggio firmato nel browser, sessione lato server |
 | W2 | poawallet | Pagina "Certifica un documento": impronta nel browser, richiesta, transazione controllata e firmata, invio, registrazione in BlockCert |
-| W3 | poawallet | Stato, storico, nuova registrazione in BlockCert se fallita, link alla verifica pubblica |
+| W3 | poawallet | Stato, nuova registrazione in BlockCert se fallita, link alla verifica pubblica e alle certificazioni su BlockCert |
 
 B1 va in produzione prima di W1. W1-W3 si rilasciano insieme. Seconda fase (attestato PDF dal wallet,
 accesso al sito BlockCert da computer con QR) dopo il primo rilascio.
 
-### Decisioni per l'utente
+### Decisioni utente - 2026-12-10
 
-1. Server del wallet come client di BlockCert (proposta) oppure browser diretto, con CORS e cookie tra
-   siti da aprire in BlockCert.
-2. Tipo documento: solo "Generic" nel primo rilascio (proposta) oppure scelta tra i tipi dell'utente.
-3. Storico: elenco nel wallet con link a BlockCert (proposta) oppure solo link a BlockCert.
-4. Una sola operazione firmata alla volta per utente (proposta).
-5. Seconda fase dopo il primo rilascio (proposta).
+1. Il server del wallet è il client di BlockCert; il browser non chiama BlockCert.
+2. Solo il tipo "Generic" nel primo rilascio.
+3. Nel wallet solo il link alle certificazioni su BlockCert, nessuno storico da consultare. La tabella del
+   wallet resta, ma solo per lavorare: operazione in corso, nuovo tentativo di registrazione, stato
+   dell'ultima certificazione.
+4. Una sola operazione firmata alla volta per utente, tra invii di TTS e certificazioni.
+5. Attestato PDF e accesso da computer con QR dopo il primo rilascio.
+
+Si parte dal passo B1 (BlockCert).
 
 ## Verifica repository
 
