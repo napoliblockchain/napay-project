@@ -119,7 +119,7 @@ Si parte dal passo B1 (BlockCert).
 ### Passo B1 - 2026-12-10
 
 In `blockcert-worker` (SIP-015, PR #1 unita): credenziale del wallet `NAPAY_WALLET_SERVICE_TOKEN`, limite degli
-accessi per indirizzo. Rilascio in produzione da fare (segreto e deploy del Worker).
+accessi per indirizzo. In produzione dal 2026-12-10 (segreto caricato, Worker versione 487fd0eb): credenziale del wallet accettata, credenziale errata rifiutata, accesso con MetaMask invariato.
 
 ### Passo W1 - 2026-12-10
 
