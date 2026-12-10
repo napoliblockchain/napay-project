@@ -39,8 +39,9 @@ l'id cresce a ogni iscrizione.
   bot non impara nulla.
 - Tempo minimo: il modulo porta l'ora in cui è stato mostrato, firmata dal server. Se arriva prima di
   qualche secondo, o con l'ora alterata o troppo vecchia, nessun account e stessa risposta.
-- Mail di attivazione: limite per account sul reinvio (per esempio una ogni 10 minuti e poche al giorno),
-  conteggio sul server. Oltre il limite, stessa risposta generica di oggi, nessuna mail.
+- Mail di attivazione: al massimo 3 reinvii al giorno per account, conteggio sul server, oltre ai limiti già
+  presenti per email e per IP sul modulo di reinvio. La mail della registrazione non conta. Oltre il limite,
+  stessa risposta generica di oggi, nessuna mail.
 - Ogni rifiuto finisce nel registro attività, senza dati personali (solo il motivo).
 
 **Elenco soci (decisione 3).** In "Association members" e nei suoi conteggi ed export solo utenti con l'email
@@ -80,7 +81,23 @@ pagamenti di quote, merchant, operatore POS, profilo diverso da User o il propri
   bloccata se l'utente ha pagamenti di quote, è merchant o operatore POS, o non ha il profilo User: per i
   bot non succede. Dopo il rilascio i non confermati si eliminano da Users.
 - Le mail già partite verso indirizzi di terzi: controllare nel pannello Brevo rimbalzi e segnalazioni.
+- Tempo minimo: variabile `SIGNUP_MIN_SECONDS` (predefinito 3, 0 lo spegne). In produzione non serve
+  impostarla.
+- Gli id nei link di Users sono cifrati per sessione: l'eliminazione accetta solo l'id del link mostrato
+  all'amministratore.
+- Correzione collaterale: in Users le credenziali (`authKey`, `accessToken`, `activationCode`) non sono più
+  filtrabili dalla ricerca.
+- Da chiarire con la decisione 5: esiste già una pulizia automatica (cron `membership/purge-unverified`,
+  ogni notte) che elimina gli account del sito mai verificati da oltre 7 giorni. I 31 bot sono sopravvissuti:
+  va verificato in produzione se il cron gira e se i bot rispondono ai suoi criteri.
 
 ## Verifica repository
 
-- Da compilare a lavoro concluso.
+- `napoliblockchain/napay`, branch `feat/sip048-registrazioni`, commit `f56202a7`.
+- Test: nuovo `tests/application/pending-accounts.php` (27 controlli: elenco soci, ordinamento e filtro di
+  Users, credenziali non filtrabili, eliminazione solo per l'amministratore, POST con CSRF, cascata).
+  Registrazione 134 controlli (moduli scartati, tempo minimo), attivazione 98 (limite giornaliero).
+- Suite verdi: runtime, member-signup, legal-documents, email-identity, membership-requests,
+  membership-portal, membership-reminders, navigation, presentation, password-change.
+- `presentation.php` falliva già su `main` (cercava il vecchio modulo di stato `users-form`): allineato ai
+  pulsanti Disattiva/Attiva.
