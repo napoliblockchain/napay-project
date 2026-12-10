@@ -7,6 +7,8 @@
 #   WALLET_CHAIN_EXPLORER_URL, WALLET_TTS_TOKEN_ADDRESS, WALLET_TTS_TOKEN_NAME/SYMBOL/DECIMALS,
 #   WALLET_INDEXER_SECRET_FILE, WALLET_REALTIME_KEY_FILE, WALLET_APP_ENV_FILE (configurazione dell'app, vedi
 #   poawallet/.env.example: file privato 0600 fuori dai repository, al posto di poawallet/.env).
+#   Facoltative (SIP-047, certificazione con BlockCert): WALLET_BLOCKCERT_URL, WALLET_BLOCKCERT_REGISTRY_ADDRESS,
+#   WALLET_BLOCKCERT_TOKEN_FILE (credenziale del wallet presso BlockCert, 0644 in cartella privata 0700).
 # Se la migration fallisce il deploy si ferma e wallet-web resta alla versione precedente.
 set -euo pipefail
 ROOT="$(cd -- "$(dirname -- "$0")" && pwd -P)"
@@ -40,6 +42,17 @@ indexer_secret="$(env_value WALLET_INDEXER_SECRET_FILE)"
 realtime_key="$(env_value WALLET_REALTIME_KEY_FILE)"
 private_file "$indexer_secret" "WALLET_INDEXER_SECRET_FILE"
 private_file "$realtime_key" "WALLET_REALTIME_KEY_FILE"
+# SIP-047, facoltativo: certificazione con BlockCert. Con l'URL servono contratto e credenziale (mai a metà)
+blockcert_url="$(env_value WALLET_BLOCKCERT_URL)"
+if [[ -n "$blockcert_url" ]]; then
+  [[ "$blockcert_url" =~ ^https://[a-z0-9.-]+(:[0-9]{1,5})?/?$ ]] || fail 'WALLET_BLOCKCERT_URL deve essere un indirizzo https senza percorso.'
+  [[ "$(env_value WALLET_BLOCKCERT_REGISTRY_ADDRESS)" =~ ^0x[0-9a-fA-F]{40}$ ]] || fail 'WALLET_BLOCKCERT_REGISTRY_ADDRESS mancante o non valido.'
+  blockcert_token="$(env_value WALLET_BLOCKCERT_TOKEN_FILE)"
+  private_file "$blockcert_token" "WALLET_BLOCKCERT_TOKEN_FILE"
+  [[ "$(tr -d '\n' < "$blockcert_token")" =~ ^[[:graph:]]{32,256}$ ]] || fail 'WALLET_BLOCKCERT_TOKEN_FILE deve contenere la credenziale (32-256 caratteri stampabili).'
+elif [[ -n "$(env_value WALLET_BLOCKCERT_REGISTRY_ADDRESS)$(env_value WALLET_BLOCKCERT_TOKEN_FILE)" ]]; then
+  fail 'WALLET_BLOCKCERT_URL mancante: contratto o credenziale BlockCert senza indirizzo.'
+fi
 # configurazione e segreti dell'app (chiavi di cifratura, cookie, posta, faucet): mai il .env dentro poawallet/
 app_env="$(env_value WALLET_APP_ENV_FILE)"
 private_file "$app_env" "WALLET_APP_ENV_FILE"
