@@ -42,7 +42,11 @@ services:
       TTS_TOKEN_NAME: "${WALLET_TTS_TOKEN_NAME:-TTS}"
       TTS_TOKEN_SYMBOL: "${WALLET_TTS_TOKEN_SYMBOL:-TTS}"
       TTS_TOKEN_DECIMALS: "${WALLET_TTS_TOKEN_DECIMALS:-2}"
-    secrets: [wallet_realtime_key]
+      # SIP-047: certificazione con BlockCert. Senza URL la funzione è spenta (credenziale da /dev/null)
+      BLOCKCERT_URL: "${WALLET_BLOCKCERT_URL:-}"
+      BLOCKCERT_REGISTRY_ADDRESS: "${WALLET_BLOCKCERT_REGISTRY_ADDRESS:-}"
+      BLOCKCERT_SERVICE_TOKEN_FILE: /run/secrets/wallet_blockcert_token
+    secrets: [wallet_realtime_key, wallet_blockcert_token]
     volumes:
       # email salvate su file (SMTP non disponibile): lette in sola lettura dalla pagina admin "Posta in uscita" di napay
       - wallet_mail:/var/www/runtime/mail
@@ -223,3 +227,7 @@ secrets:
   # chiave HMAC dei ticket /events: 0644 perché la legge anche Apache (www-data), cartella privata 0700
   wallet_realtime_key:
     file: "${WALLET_REALTIME_KEY_FILE:-../napay-local-data/wallet-realtime/push-key}"
+  # credenziale del wallet presso BlockCert (SIP-047): stesso valore del segreto NAPAY_WALLET_SERVICE_TOKEN del Worker;
+  # 0644 perché la legge Apache (www-data), cartella privata 0700. Senza file: funzione spenta
+  wallet_blockcert_token:
+    file: "${WALLET_BLOCKCERT_TOKEN_FILE:-/dev/null}"

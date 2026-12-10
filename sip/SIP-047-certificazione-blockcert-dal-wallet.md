@@ -114,6 +114,25 @@ accesso al sito BlockCert da computer con QR) dopo il primo rilascio.
 
 Si parte dal passo B1 (BlockCert).
 
+### Passo B1 - 2026-12-10
+
+In `blockcert-worker` (SIP-015, PR #1 unita): credenziale del wallet `NAPAY_WALLET_SERVICE_TOKEN`, limite degli
+accessi per indirizzo. Rilascio in produzione da fare (segreto e deploy del Worker).
+
+### Passo W1 - 2026-12-10
+
+- `poawallet`, branch `feat/sip047-w1-blockcert-login`: configurazione (`BlockCertConfig`, spenta senza URL,
+  errore se a metà), client di BlockCert sul server (credenziale Bearer, lingua dell'utente, errori senza
+  dettagli), sessione BlockCert solo sul server (cifrata, legata a utente e indirizzo), azioni
+  `certify/login-message` e `certify/login` (POST, CSRF; sempre l'indirizzo registrato; solo il messaggio
+  emesso, un tentativo). Nel browser `WalletKeys.checkSignIn` (dominio, indirizzo, URI, chain, versione,
+  scadenza entro 15 minuti, nessun campo in più) e `signMessage`. Nessuna pagina ancora: arriva con W2.
+- `napay-project`, branch `feat/sip047-w1-blockcert-config`: variabili `WALLET_BLOCKCERT_URL`,
+  `WALLET_BLOCKCERT_REGISTRY_ADDRESS`, segreto `WALLET_BLOCKCERT_TOKEN_FILE` (spento = `/dev/null`);
+  `deploy-wallet.sh --check` rifiuta configurazioni a metà.
+- Test: `tests/security/blockcert.php` (50, BlockCert finto), `wallet-keys.cjs` (48),
+  `tests/deploy-wallet-blockcert.sh` (12); suite offline del wallet verde.
+
 ## Verifica repository
 
 - Da compilare a lavoro concluso.
