@@ -1,0 +1,116 @@
+# SIP-047 - Certificare un documento con BlockCert da Napay Wallet
+
+- Stato: OPEN
+- Area: Wallet / Certificazione
+- Repo: `poawallet` (lavoro principale), `blockcert-worker` (passo B1)
+- Branch target: `feat/sip047-*` da `main` di `napoliblockchain/poawallet`
+- Segnalato: 2026-12-10
+- Dipendenze: firma nel browser del wallet (in produzione dal 2026-12-09); SIP-015 di BlockCert (scheda gemella)
+
+## Contesto
+
+BlockCert (`blockcert.napoliblockchain.it`) certifica l'esistenza di un documento salvando sulla chain 2118
+la sua impronta SHA-256. Oggi per certificare serve MetaMask. I soci usano già Napay Wallet, sulla stessa
+chain: installare un secondo wallet è un ostacolo, soprattutto da telefono.
+
+Dal 2026-12-09 il wallet tiene chiave e seed solo nel browser e firma gli invii lì: il server prepara la
+transazione, il browser la controlla e la firma, il server riceve solo la firma, ricompone la transazione,
+verifica chi l'ha firmata e la invia. I wallet usano il percorso BIP44: stesso seed, stesso indirizzo di
+MetaMask, quindi stesso account BlockCert.
+
+La scheda gemella in BlockCert è la SIP-015 ("Certificare da Napay Wallet, senza MetaMask"): obiettivo,
+criteri di accettazione e lavoro lato BlockCert sono lì. Questa scheda descrive il lavoro nel wallet.
+
+## Proposta
+
+Una pagina "Certifica un documento" nel wallet:
+1. l'utente sceglie il file; l'impronta si calcola nel browser e il file non lascia il dispositivo;
+2. inserisce il titolo, controlla titolo e impronta e conferma con il PIN;
+3. il wallet firma e invia la certificazione e la registra in BlockCert, sull'account del suo indirizzo;
+4. l'utente vede lo stato e il link alla verifica pubblica.
+
+**Architettura.** Il server del wallet è il client di BlockCert; il browser non chiama BlockCert. Le chiamate
+dal browser sarebbero tra siti diversi: il cookie di sessione di BlockCert non verrebbe inviato e la
+Content-Security-Policy del wallet le blocca. Il browser fa solo ciò che richiede la chiave.
+
+**Flusso.**
+- Accesso a BlockCert: il server chiede il messaggio di accesso (Sign-In with Ethereum). Il browser lo firma
+  solo se riguarda il dominio BlockCert configurato, l'indirizzo dell'utente e la chain 2118, con scadenza
+  vicina. La sessione BlockCert resta sul server, legata all'utente del wallet; non arriva mai al browser.
+- Richiesta: il server crea la richiesta in BlockCert con titolo, tipo documento e impronta.
+- Transazione: BlockCert restituisce la chiamata `certify`. Il server aggiunge numero progressivo e gas e la
+  tiene in cache, legata all'utente, a uso singolo, come per gli invii. Il browser controlla contratto
+  (quello configurato nel wallet, non quello della risposta), valore zero, rete e dati uguali a `certify`
+  con l'impronta calcolata sul dispositivo; solo allora firma.
+- Invio: il server ricompone la transazione, verifica il firmatario, la invia al nodo e comunica l'hash a
+  BlockCert. Se BlockCert non risponde, l'hash resta salvato nel wallet e l'invio a BlockCert si ripete.
+- Avanzamento: il wallet chiede lo stato a BlockCert e mostra il link alla verifica pubblica.
+
+## Criteri di accettazione
+
+- Un socio con il solo Napay Wallet certifica un documento da iPhone, Android e computer.
+- Il file non lascia il dispositivo: al server arrivano solo titolo e impronta.
+- La certificazione compare in BlockCert e supera la verifica pubblica, come quelle fatte con MetaMask.
+- Il wallet firma solo dopo il PIN e solo verso il contratto configurato, con valore zero e l'impronta
+  calcolata sul dispositivo. Una risposta alterata di BlockCert o del server non può fargli firmare altro,
+  per esempio un invio di TTS.
+- Il messaggio di accesso viene firmato solo se riguarda BlockCert, l'indirizzo dell'utente e la chain 2118.
+- Le nuove azioni del wallet sono POST con token CSRF; una pagina di un altro sito non può avviarle.
+- Certificazioni e invii di TTS dallo stesso indirizzo non si bloccano a vicenda.
+- Se BlockCert non risponde dopo l'invio, la transazione non si perde e si registra in seguito.
+- Sessione BlockCert, credenziale del servizio, chiavi e firme non finiscono nei log né nel browser.
+- Test automatici su stack usa-e-getta; nessun test contro i servizi di produzione.
+
+## Impatto
+
+- **poawallet:** pagina e voce di menu, componente client di BlockCert (solo server), azioni per accesso,
+  richiesta, preparazione e invio della transazione, stato; estensione della libreria di firma del browser
+  (messaggio di accesso e controllo di `certify`); tabella delle certificazioni dell'utente (migration);
+  configurazione; traduzioni it-IT; test.
+- **blockcert-worker:** passo B1 della SIP-015 (servizio fidato con limite per indirizzo; tipi documento).
+- **napay-project:** variabili del wallet nel compose e in `deploy-wallet.sh` (controllo dei valori).
+- **Contratto e chain:** nessuna modifica.
+- **Dati v1:** nessuno da importare, la v1 non aveva certificazioni.
+
+## Note implementative
+
+- **Configurazione:** indirizzo di BlockCert, indirizzo del contratto di registro sulla chain 2118, file
+  privato con la credenziale del servizio (fuori dai repository, come gli altri segreti del wallet).
+  Il contratto configurato nel wallet è il riferimento per i controlli del browser.
+- **Numero progressivo:** un solo punto assegna il numero alle transazioni dell'utente, invii e
+  certificazioni. Proposta: una sola operazione firmata alla volta per utente, finché non è inviata o
+  scaduta (5 minuti).
+- **Gas:** stima con il nodo; sulla rete zerogas il gas si ricarica come per gli invii.
+- **Tabella delle certificazioni:** utente, id della richiesta BlockCert, titolo, impronta, hash della
+  transazione, stato, date. Il titolo può contenere dati personali: vale la conservazione della SIP-039.
+- **Limite di accessi di BlockCert:** 20 accessi al minuto per IP. Tutte le chiamate del wallet escono
+  dallo stesso IP: senza il passo B1 i soci condividerebbero il limite.
+- **Content-Security-Policy:** nessuna eccezione nuova. L'impronta si calcola con le funzioni crittografiche
+  del browser; nessuna chiamata dal browser a BlockCert.
+- **Test:** contratto di registro sulla chain usa-e-getta e un finto BlockCert per le risposte, comprese
+  quelle alterate; prova completa a mano con BlockCert locale (`blockcert.local`).
+
+### Passi, uno alla volta, ognuno con test e review prima del successivo
+
+| Passo | Repo | Cosa |
+| --- | --- | --- |
+| B1 | blockcert-worker | Servizio fidato: credenziale del wallet, limite per indirizzo, tipi documento in JSON se deciso |
+| W1 | poawallet | Configurazione, client BlockCert sul server, accesso con messaggio firmato nel browser, sessione lato server |
+| W2 | poawallet | Pagina "Certifica un documento": impronta nel browser, richiesta, transazione controllata e firmata, invio, registrazione in BlockCert |
+| W3 | poawallet | Stato, storico, nuova registrazione in BlockCert se fallita, link alla verifica pubblica |
+
+B1 va in produzione prima di W1. W1-W3 si rilasciano insieme. Seconda fase (attestato PDF dal wallet,
+accesso al sito BlockCert da computer con QR) dopo il primo rilascio.
+
+### Decisioni per l'utente
+
+1. Server del wallet come client di BlockCert (proposta) oppure browser diretto, con CORS e cookie tra
+   siti da aprire in BlockCert.
+2. Tipo documento: solo "Generic" nel primo rilascio (proposta) oppure scelta tra i tipi dell'utente.
+3. Storico: elenco nel wallet con link a BlockCert (proposta) oppure solo link a BlockCert.
+4. Una sola operazione firmata alla volta per utente (proposta).
+5. Seconda fase dopo il primo rilascio (proposta).
+
+## Verifica repository
+
+- Da compilare a lavoro concluso.
