@@ -100,6 +100,7 @@ Content-Security-Policy del wallet le blocca. Il browser fa solo ciò che richie
 | W1 | poawallet | Configurazione, client BlockCert sul server, accesso con messaggio firmato nel browser, sessione lato server |
 | W2 | poawallet | Pagina "Certifica un documento": impronta nel browser, richiesta, transazione controllata e firmata, invio, registrazione in BlockCert |
 | W3 | poawallet | Stato, nuova registrazione in BlockCert se fallita, link alla verifica pubblica e alle certificazioni su BlockCert |
+| W4 | poawallet | "Le mie certificazioni", stato definitivo salvato nel wallet, attestato PDF delle certificazioni confermate |
 
 B1 va in produzione prima di W1. W1-W3 si rilasciano insieme. Seconda fase (attestato PDF dal wallet,
 accesso al sito BlockCert da computer con QR) dopo il primo rilascio.
@@ -158,6 +159,12 @@ accessi per indirizzo. In produzione dal 2026-12-10 (segreto caricato, Worker ve
   usa-e-getta con una `certify` vera firmata, verificata, minata e registrata (`erc20-integration` 70,
   `ui/layout` 117 con controlli CSP della pagina); suite offline verde.
 
+### Decisioni utente - 2026-12-10 (dopo il rilascio W1-W3)
+
+- Pagina con tutte le certificazioni fatte dal wallet e download dell'attestato PDF: cambiano le decisioni 3
+  (storico nel wallet, non solo il link a BlockCert) e 5 (attestato subito; l'accesso da computer con QR resta
+  dopo). Passo W4.
+
 ### Passo W3 - 2026-12-10
 
 - `poawallet`, branch `feat/sip047-w3-status` (sopra W2): scheda "Ultima certificazione" nella pagina (titolo,
@@ -168,6 +175,23 @@ accessi per indirizzo. In produzione dal 2026-12-10 (segreto caricato, Worker ve
 - Test: `tests/security/blockcert.php` 130, `ui/layout` 124 (scheda, pulsanti, link di verifica, CSP); suite
   offline e chain verdi.
 - Prima di `main`: prova completa nel browser con BlockCert vero, poi variabili `WALLET_BLOCKCERT_*` su VPS A.
+
+### Passo W4 - 2026-12-10
+
+- Difetto trovato in produzione: "Controlla lo stato" leggeva lo stato da BlockCert ma non lo salvava; ricaricando
+  la pagina tornava "Registrata in BlockCert". Ora "confermata" e "non riuscita" restano salvate nel wallet.
+- `poawallet`, branch `feat/sip047-w4-certifications`: pagina `certify/list` "Le mie certificazioni" (dalla più
+  recente, 10 per pagina), link dalla pagina "Certifica un documento"; stessa scheda per l'ultima certificazione
+  e per l'elenco; stato, nuovo tentativo e controllo su qualunque certificazione dell'utente.
+- Attestato: `certify/attestation` (POST con CSRF) prende da BlockCert dati e testi tradotti
+  (`GET /certifications/:id/attestation`, solo certificazioni confermate e ricontrollate sul contratto). Il
+  server del wallet accetta solo i campi attesi e li confronta con la certificazione salvata: stessa transazione,
+  stessa impronta, wallet dell'utente, registro configurato, verifica pubblica sul BlockCert configurato.
+- Il PDF si costruisce nel browser con lo stesso modulo dell'attestato di BlockCert e le stesse librerie
+  (pdf-lib 1.17.1, uqr 0.1.3, licenza MIT), servite dal bundle del wallet e caricate solo al primo download.
+- Nessuna migrazione: la colonna `status` accetta i due stati nuovi. Cache del service worker 029.
+- Test: `tests/security/blockcert.php` 153, `attestation-pdf.cjs` 7 (PDF costruito con le librerie del
+  bundle), `ui/layout` (elenco, ordine, pulsanti per stato, moduli same-origin, CSP).
 
 ## Verifica repository
 
