@@ -24,6 +24,7 @@ criteri di accettazione e lavoro lato BlockCert sono lì. Questa scheda descrive
 ## Proposta
 
 Una pagina "Certifica un documento" nel wallet:
+
 1. l'utente sceglie il file; l'impronta si calcola nel browser e il file non lascia il dispositivo;
 2. inserisce il titolo, controlla titolo e impronta e conferma con il PIN;
 3. il wallet firma e invia la certificazione e la registra in BlockCert, sull'account del suo indirizzo;
@@ -34,6 +35,7 @@ dal browser sarebbero tra siti diversi: il cookie di sessione di BlockCert non v
 Content-Security-Policy del wallet le blocca. Il browser fa solo ciò che richiede la chiave.
 
 **Flusso.**
+
 - Accesso a BlockCert: il server chiede il messaggio di accesso (Sign-In with Ethereum). Il browser lo firma
   solo se riguarda il dominio BlockCert configurato, l'indirizzo dell'utente e la chain 2118, con scadenza
   vicina. La sessione BlockCert resta sul server, legata all'utente del wallet; non arriva mai al browser.
