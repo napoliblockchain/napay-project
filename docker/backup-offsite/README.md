@@ -291,7 +291,7 @@ Limits: 4096 contexts, 64 KiB per cached envelope. Corrupt metadata, receipts,
 permissions, symlinks or an active uploader lock fail without partial output.
 
 Keep reports private. Remote inventory without local state is not implemented.
-Recovery gates and remaining operational work: [SIP-038 recovery runbook](../../sip/SIP-038/RECUPERO.md).
+Recovery gates and remaining operational work: SIP-038 recovery runbook (internal project documentation).
 
 ## Fetch an encrypted manifest by known hash (E2)
 

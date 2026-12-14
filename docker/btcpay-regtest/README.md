@@ -59,5 +59,5 @@ bash docker/btcpay-regtest/tests/topology.sh     # topologia gateway/proxy propo
 ```
 
 Solo risorse temporanee e sentinelle locali, mai Internet o produzione; ogni
-controllo negativo ha il suo controllo positivo. Dettagli in
-`sip/SIP-022/B0-ESITI.md`.
+controllo negativo ha il suo controllo positivo. Dettagli nella SIP-022,
+nella documentazione interna del progetto.

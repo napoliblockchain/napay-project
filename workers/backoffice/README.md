@@ -68,7 +68,7 @@ Manual `npm run dev`, on a suitably provisioned host, uses loopback31571 and
 inspector31572. Verify free ports before use. No `.local` route, shared Caddy
 change or long-running preview is started by the test script.
 
-Reference: [SIP-046](../../sip/SIP-046-napay-cloudflare-workers.md).
+Reference: SIP-046 (internal project documentation).
 
 ## W2b: synthetic password compatibility spike
 
