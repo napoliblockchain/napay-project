@@ -55,7 +55,25 @@
 	handle @write {
 		respond 405
 	}
-	@backend path /api /api/* /socket /socket/* /sitemap.xml
+	# Sitemap: Blockscout lists a fixed set of pages; on this chain /apps, /stats and /withdrawals answer 404
+	# and /graphiql and /l2-* redirect. Serve its sitemap without them (sub-request + regex, no plugin).
+	handle /sitemap.xml {
+		header Content-Type "text/xml; charset=utf-8"
+		templates {
+			mime text/xml
+			between [% %]
+		}
+		respond <<XML
+			[% regexReplaceAll `(?s)\s*<url>\s*<loc>[^<]*/(apps|stats|withdrawals|graphiql|l2-deposits|l2-output-roots|l2-txn-batches|l2-withdrawals)</loc>.*?</url>` (httpInclude "/sitemap-blockscout.xml") "" %]
+			XML 200
+	}
+	# Unfiltered source of the sitemap above, read through httpInclude; not for search engines.
+	handle /sitemap-blockscout.xml {
+		header X-Robots-Tag noindex
+		rewrite * /sitemap.xml
+		reverse_proxy explorer-backend:4000
+	}
+	@backend path /api /api/* /socket /socket/*
 	handle @backend {
 		reverse_proxy explorer-backend:4000
 	}
