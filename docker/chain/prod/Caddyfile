@@ -2,6 +2,17 @@
 	email {$ACME_EMAIL}
 }
 
+# Risposta del backend explorer a forward_auth: 404/422 = dato inesistente o non valido -> pagina 404.
+# Altri errori (5xx, 429...) non bloccano: la pagina va al frontend come prima. 2xx: gestito da forward_auth.
+(explorer_exists) {
+	@missing status 404 422
+	handle_response @missing {
+		error 404
+	}
+	@unavailable status 1xx 3xx 4xx 5xx
+	handle_response @unavailable
+}
+
 (besu_rpc) {
 	request_body {
 		max_size 1MB
@@ -49,6 +60,52 @@
 		reverse_proxy explorer-backend:4000
 	}
 	handle {
-		reverse_proxy explorer-frontend:3000
+		# Pagine con identificativo: il frontend risponde 200 anche se il dato non esiste (Soft 404 per Google).
+		# Malformato o segnaposto (es. /tx/[hash]) -> 404 subito; ben formato -> 404 se il backend non lo conosce.
+		# Gli indirizzi ben formati restano 200: su EVM ogni indirizzo esiste, anche mai usato (l'API risponde 200).
+		route {
+			@bad_id {
+				path_regexp ^/(tx|address|token|block)/[^/]+
+				not path_regexp ^/(tx/0x[0-9a-fA-F]{64}|address/0x[0-9a-fA-F]{40}|token/0x[0-9a-fA-F]{40}|block/([0-9]+|0x[0-9a-fA-F]{64}|countdown))(/|$)
+			}
+			error @bad_id 404
+
+			@tx_page path_regexp tx ^/tx/(0x[0-9a-fA-F]{64})/?$
+			forward_auth @tx_page explorer-backend:4000 {
+				uri /api/v2/transactions/{re.tx.1}
+				import explorer_exists
+			}
+			@token_page path_regexp token ^/token/(0x[0-9a-fA-F]{40})(/|$)
+			forward_auth @token_page explorer-backend:4000 {
+				uri /api/v2/tokens/{re.token.1}
+				import explorer_exists
+			}
+			@block_page path_regexp block ^/block/([0-9]+|0x[0-9a-fA-F]{64})/?$
+			forward_auth @block_page explorer-backend:4000 {
+				uri /api/v2/blocks/{re.block.1}
+				import explorer_exists
+			}
+
+			reverse_proxy explorer-frontend:3000
+		}
+	}
+	handle_errors 404 {
+		header Content-Type "text/html; charset=utf-8"
+		respond <<HTML
+			<!doctype html>
+			<html lang="en">
+			<head>
+			<meta charset="utf-8">
+			<meta name="viewport" content="width=device-width, initial-scale=1">
+			<title>Not found</title>
+			<style>body{font-family:system-ui,sans-serif;max-width:36rem;margin:4rem auto;padding:0 1rem;color:#1f2937}a{color:#2563eb}</style>
+			</head>
+			<body>
+			<h1>Not found</h1>
+			<p>This transaction, address, token or block does not exist on this chain, or the identifier is not valid.</p>
+			<p>Check the hash or search again from the <a href="/">explorer home page</a>.</p>
+			</body>
+			</html>
+			HTML 404
 	}
 }
