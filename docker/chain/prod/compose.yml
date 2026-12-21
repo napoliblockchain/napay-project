@@ -133,6 +133,9 @@ services:
       ECTO_USE_SSL: "false"
       SECRET_KEY_BASE: ${EXPLORER_SECRET_KEY_BASE:?}
       PORT: "4000"
+      # Public URL used in sitemap.xml and generated links; without it Blockscout writes https://localhost:4000
+      BLOCKSCOUT_HOST: ${EXPLORER_DOMAIN:?}
+      BLOCKSCOUT_PROTOCOL: https
       CHAIN_ID: ${CHAIN_ID:?}
       COIN: ETH
       COIN_NAME: ETH
